@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
-import { Sun, CalendarDays, GraduationCap, House, Handshake, Plus, WifiOff } from 'lucide-react'
+import { Sun, CalendarDays, GraduationCap, House, Wallet, Handshake, Plus, WifiOff } from 'lucide-react'
 import { supabase, configured } from './lib/supabase'
 import { FamilyProvider, useLoadFamily } from './lib/family'
 import { ParentAreaProvider } from './components/ParentArea'
@@ -11,18 +11,21 @@ import { Oggi } from './screens/Oggi'
 import { Settimana } from './screens/Settimana'
 import { Scuola } from './screens/Scuola'
 import { Casa } from './screens/Casa'
+import type { CasaView } from './screens/Casa'
+import { Soldi } from './screens/Soldi'
 import { Accordi } from './screens/Accordi'
 import { Famiglia } from './screens/Famiglia'
 import type { Prefs } from './screens/Famiglia'
 import { APP_NAME } from './config'
 
-type Tab = 'oggi' | 'settimana' | 'scuola' | 'casa' | 'accordi' | 'famiglia'
+export type Tab = 'oggi' | 'settimana' | 'scuola' | 'casa' | 'soldi' | 'accordi' | 'famiglia'
 // Famiglia si apre toccando il nome della famiglia in alto.
 const TABS: { id: Tab; label: string; icon: typeof Sun }[] = [
   { id: 'oggi', label: 'Oggi', icon: Sun },
   { id: 'settimana', label: 'Settimana', icon: CalendarDays },
   { id: 'scuola', label: 'Scuola', icon: GraduationCap },
   { id: 'casa', label: 'Casa', icon: House },
+  { id: 'soldi', label: 'Soldi', icon: Wallet },
   { id: 'accordi', label: 'Accordi', icon: Handshake },
 ]
 
@@ -89,6 +92,12 @@ export default function App() {
 function Signed({ userId, inviteCode, prefs, setPrefs }: { userId: string; inviteCode: string | null; prefs: Prefs; setPrefs: (p: Prefs) => void }) {
   const { me, family, members, loading, reload } = useLoadFamily(userId)
   const [tab, setTab] = useState<Tab>('oggi')
+  const [casaView, setCasaView] = useState<CasaView>('home')
+  const [navCount, setNavCount] = useState(0)
+  // Toccare una sezione riparte sempre dalla sua pagina iniziale.
+  const go = useCallback((t: Tab, view?: CasaView) => {
+    setCasaView(view ?? 'home'); setTab(t); setNavCount((n) => n + 1); window.scrollTo(0, 0)
+  }, [])
   const [adding, setAdding] = useState(false)
   const memberById = useCallback((id: string | null | undefined) => members.find((m) => m.id === id), [members])
 
@@ -111,7 +120,7 @@ function Signed({ userId, inviteCode, prefs, setPrefs }: { userId: string; invit
       <ParentAreaProvider>
         <div className="app">
           <header className="familybar">
-            <button className="familybar-btn" onClick={() => setTab('famiglia')} aria-label={`Famiglia ${family.name}: apri`}>
+            <button className="familybar-btn" onClick={() => go('famiglia')} aria-label={`Famiglia ${family.name}: apri`}>
               <span className="familybar-name">{family.name}</span>
               <span className="familybar-hint">Famiglia ›</span>
               <span className="familybar-people" aria-hidden>
@@ -123,10 +132,11 @@ function Signed({ userId, inviteCode, prefs, setPrefs }: { userId: string; invit
             <span className="familybar-me">{me.display_name} · {me.role === 'parent' ? 'genitore' : 'ragazzo/a'}</span>
           </header>
           <main id="main">
-            {tab === 'oggi' && <Oggi go={setTab} />}
+            {tab === 'oggi' && <Oggi go={go} />}
             {tab === 'settimana' && <Settimana />}
             {tab === 'scuola' && <Scuola />}
-            {tab === 'casa' && <Casa />}
+            {tab === 'casa' && <Casa key={navCount} initial={casaView} />}
+            {tab === 'soldi' && <Soldi />}
             {tab === 'accordi' && <Accordi />}
             {tab === 'famiglia' && <Famiglia prefs={prefs} setPrefs={setPrefs} />}
           </main>
@@ -135,7 +145,7 @@ function Signed({ userId, inviteCode, prefs, setPrefs }: { userId: string; invit
           )}
           <nav className="tabbar" aria-label="Sezioni">
             {TABS.map(({ id, label, icon: Icon }) => (
-              <button key={id} className={tab === id ? 'on' : ''} aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}>
+              <button key={id} className={tab === id ? 'on' : ''} aria-current={tab === id ? 'page' : undefined} onClick={() => go(id)}>
                 <Icon size={22} aria-hidden /><span>{label}</span>
               </button>
             ))}

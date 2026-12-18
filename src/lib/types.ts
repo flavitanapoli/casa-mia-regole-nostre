@@ -171,3 +171,31 @@ export interface ThemeNight {
 }
 
 export interface ThemeVote { night_id: string; member_id: string; stars: number; comment: string | null }
+
+export type TidyTask = Responsibility
+
+export interface TidyRun {
+  id: string
+  task_id: string
+  member_id: string
+  started_at: string
+  finished_at: string | null
+  seconds: number | null
+  status: 'in_corso' | 'in_attesa' | 'confermato' | 'respinto'
+  decided_by: string | null
+  decided_at: string | null
+}
+
+export interface Allowance { id: string; member_id: string; amount_cents: number; frequency: 'settimanale' | 'mensile'; notes: string | null }
+export interface AllowancePayment { id: string; member_id: string; amount_cents: number; paid_on: string }
+export interface ExtraJob {
+  id: string; member_id: string; title: string; amount_cents: number
+  status: 'proposto' | 'concordato' | 'fatto' | 'pagato' | 'rifiutato'; created_by: string | null; updated_at: string
+}
+export interface Reimbursement {
+  id: string; debtor_id: string; creditor_id: string; title: string; amount_cents: number
+  status: 'aperto' | 'saldato' | 'annullato'; created_by: string | null; created_at: string
+}
+export interface SavingsGoal { id: string; member_id: string; title: string; target_cents: number; saved_cents: number; done_at: string | null }
+export interface Budget { id: string; title: string; monthly_cents: number; active: boolean }
+export interface BudgetExpense { id: string; budget_id: string; amount_cents: number; spent_on: string; note: string | null; created_by: string | null }

@@ -42,7 +42,7 @@ export function Responsabilita() {
         </div>
       )}
       {isParent && (
-        <button className="btn primary center" onClick={() => setEditing('new')}><Plus size={18} /> Nuova responsabilità</button>
+        <button className="btn primary center" onClick={() => setEditing('new')}><Plus size={18} /> Nuovo turno di casa</button>
       )}
       {isParent && archived.length > 0 && (
         <Card title="In pausa">
@@ -115,7 +115,10 @@ function RespCard({ r, done, onEdit }: { r: Responsibility; done: Responsibility
   )
 }
 
-function RespSheet({ r, onClose }: { r: Responsibility | null; onClose: () => void }) {
+export function RespSheet({ r, onClose, table = 'responsibilities', templates = TEMPLATES, titleNew = 'Nuovo turno di casa' }: {
+  r: Responsibility | null; onClose: () => void; table?: string
+  templates?: { title: string; icon: string; frequency: Responsibility['frequency'] }[]; titleNew?: string
+}) {
   const { members } = useFamily()
   const [title, setTitle] = useState(r?.title ?? '')
   const [icon, setIcon] = useState(r?.icon ?? 'casa')
@@ -133,29 +136,29 @@ function RespSheet({ r, onClose }: { r: Responsibility | null; onClose: () => vo
     setBusy(true); setErr(null)
     const row = { title: title.trim(), icon, frequency, rotation, rotation_start: start }
     const { error } = r
-      ? await supabase.from('responsibilities').update(row).eq('id', r.id)
-      : await supabase.from('responsibilities').insert(row)
+      ? await supabase.from(table).update(row).eq('id', r.id)
+      : await supabase.from(table).insert(row)
     setBusy(false)
     if (error) setErr(errorText(error)); else onClose()
   }
   async function pause() {
     if (!r) return
-    await supabase.from('responsibilities').update({ active: false }).eq('id', r.id)
+    await supabase.from(table).update({ active: false }).eq('id', r.id)
     onClose()
   }
   async function remove() {
     if (r && window.confirm(`Eliminare "${r.title}" e il suo storico?`)) {
-      await supabase.from('responsibilities').delete().eq('id', r.id)
+      await supabase.from(table).delete().eq('id', r.id)
       onClose()
     }
   }
 
   return (
-    <Sheet title={r ? 'Modifica responsabilità' : 'Nuova responsabilità'} onClose={onClose}>
+    <Sheet title={r ? `Modifica: ${r.title}` : titleNew} onClose={onClose}>
       <form className="form" onSubmit={save}>
         {!r && (
           <div className="chips" aria-label="Idee veloci">
-            {TEMPLATES.map((t) => (
+            {templates.map((t) => (
               <button type="button" key={t.title} className="chip"
                 onClick={() => { setTitle(t.title); setIcon(t.icon); setFrequency(t.frequency) }}>{t.title}</button>
             ))}

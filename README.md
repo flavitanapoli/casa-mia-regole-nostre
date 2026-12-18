@@ -9,7 +9,9 @@ account, famiglia, inviti monouso, ruoli, PIN area genitori, Oggi, Settimana/Mes
 
 **Fase 2 (in sviluppo):** Scuola (verifiche, da studiare, da portare, firme; niente voti per scelta) e Casa (turni a rotazione calcolati dal server, menu della settimana proposto a turno dai ragazzi con cuori e "più amati", lista della spesa, serata a tema della domenica con archivio e voti da 1 a 5). Migrazione `20261218000002_fase2_scuola_casa.sql`, test in `supabase/tests/20_fase2_test.sql`.
 
-**Fasi successive:** Riordino lampo, Soldi, Impostazioni e privacy (esporta/cancella dati, 2FA genitori), offline completo, notifiche. Lo schema di riferimento per queste sezioni è in `docs/` (da rivedere: ha buchi di sicurezza, vedi commit).
+**Fase 3 (in sviluppo):** Riordino lampo (timer misurato dal server, conferma del genitore, classifica per compito) e Soldi (paghetta con PIN, lavoretti concordati, rimborsi tra membri, risparmi, budget di famiglia solo genitori). Migrazione `20261218000003_fase3_riordino_soldi.sql`.
+
+**Fasi successive:** Impostazioni e privacy (esporta/cancella dati, 2FA genitori), offline completo, notifiche. Lo schema di riferimento per queste sezioni è in `docs/` (da rivedere: ha buchi di sicurezza, vedi commit).
 
 ## Stack
 
