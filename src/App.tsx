@@ -108,6 +108,17 @@ function Signed({ userId, inviteCode, prefs, setPrefs }: { userId: string; invit
     <FamilyProvider value={value}>
       <ParentAreaProvider>
         <div className="app">
+          <header className="familybar">
+            <button className="familybar-btn" onClick={() => setTab('famiglia')} aria-label={`Famiglia ${family.name}: apri`}>
+              <span className="familybar-name">{family.name}</span>
+              <span className="familybar-people" aria-hidden>
+                {members.map((m) => (
+                  <i key={m.id} className="avatar sm" style={{ background: m.color }} title={m.display_name}>{m.display_name.slice(0, 1).toUpperCase()}</i>
+                ))}
+              </span>
+            </button>
+            <span className="familybar-me">{me.display_name} · {me.role === 'parent' ? 'genitore' : 'ragazzo/a'}</span>
+          </header>
           <main id="main">
             {tab === 'oggi' && <Oggi />}
             {tab === 'settimana' && <Settimana />}

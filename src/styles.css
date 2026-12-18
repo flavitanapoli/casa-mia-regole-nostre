@@ -168,3 +168,13 @@ blockquote { margin: 6px 0; padding: 8px 12px; background: #fff; border-left: 4p
   .sheet { animation: up 0.18s ease-out; }
   @keyframes up { from { transform: translateY(16px); opacity: 0.6; } to { transform: none; opacity: 1; } }
 }
+
+/* Barra famiglia sempre visibile */
+.familybar { position: sticky; top: 0; z-index: 15; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; background: rgba(255, 248, 240, 0.94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.familybar-btn { display: flex; align-items: center; gap: 10px; border: 0; background: none; cursor: pointer; padding: 0; min-width: 0; }
+.familybar-name { font-weight: 800; font-size: 1.05rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.familybar-people { display: flex; }
+.familybar-people .avatar { margin-left: -6px; border: 2px solid var(--bg); }
+.familybar-people .avatar:first-child { margin-left: 0; }
+.familybar-me { color: var(--muted); font-size: 0.82rem; white-space: nowrap; }
+.avatar.sm { width: 26px; height: 26px; font-size: 0.75rem; }
