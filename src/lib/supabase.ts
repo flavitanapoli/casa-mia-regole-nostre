@@ -21,6 +21,7 @@ export function errorText(e: unknown): string {
     [/Password should be/i, 'La password è troppo debole.'],
     [/row-level security|permission denied/i, 'Non hai il permesso per questa azione.'],
     [/Failed to fetch|NetworkError/i, 'Sei offline o la connessione è instabile.'],
+    [/not authorized|email_address_not_authorized/i, 'In questo periodo di prova non possiamo mandare email a questo indirizzo. Scrivi a chi ti ha dato Accordia.'],
     [/Invalid TOTP|invalid code|expired/i, 'Codice non valido o scaduto.'],
     [/AAL2 (session )?(is )?required|aal2/i, 'Serve il codice della verifica in due passaggi.'],
   ]

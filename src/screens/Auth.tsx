@@ -33,9 +33,10 @@ export function Auth({ initialMode = 'login', inviteCode }: { initialMode?: Mode
         const { error } = await supabase.auth.signInWithPassword({ email, password })
         if (error) throw error
       } else if (mode === 'signup') {
-        const { error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: redirect } })
+        const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: redirect } })
         if (error) throw error
-        setInfo('Ti abbiamo mandato una email: apri il link per confermare l\u2019account, poi torna qui.')
+        // Con la conferma email spenta (periodo di prova) si entra subito: niente messaggio.
+        if (!data.session) setInfo('Ti abbiamo mandato una email: apri il link per confermare l\u2019account, poi torna qui.')
       } else if (mode === 'reset') {
         const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + '/' })
         if (error) throw error
@@ -68,7 +69,7 @@ export function Auth({ initialMode = 'login', inviteCode }: { initialMode?: Mode
       <form className="card form" onSubmit={submit}>
         <h2>{titles[mode]}</h2>
         {inviteCode && mode === 'signup' && (
-          <p className="muted">Sei stato invitato in una famiglia. Crea il tuo account personale: dopo la conferma dell'email entri direttamente.</p>
+          <p className="muted">Sei stato invitato in una famiglia. Crea il tuo account personale con email e password: poi entri direttamente nella famiglia.</p>
         )}
         {mode !== 'newpass' && (
           <label>Email
