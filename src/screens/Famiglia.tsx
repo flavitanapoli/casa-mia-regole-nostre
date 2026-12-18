@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
-import { Users, UserPlus, Lock, ScrollText, Settings, LogOut, Copy, Ban, UserMinus } from 'lucide-react'
+import { Users, UserPlus, Lock, ScrollText, Settings, Copy, Ban, UserMinus } from 'lucide-react'
 import { supabase, errorText } from '../lib/supabase'
 import { useFamily } from '../lib/family'
 import type { AuditEntry, Invite, Member } from '../lib/types'
 import { MEMBER_COLORS } from '../lib/types'
 import { Card, Empty, ErrorNote, Segmented } from '../components/ui'
 import { useParentArea } from '../components/ParentArea'
+import { DataCard, SecurityCard } from '../components/Security'
 
 const ACTION_LABEL: Record<string, string> = {
   famiglia_creata: 'ha creato la famiglia',
@@ -19,6 +20,16 @@ const ACTION_LABEL: Record<string, string> = {
   accordo_creato: 'ha creato un accordo',
   accordo_modificato: 'ha modificato un accordo',
   accordo_eliminato: 'ha eliminato un accordo',
+  pin_reimpostato: 'ha reimpostato il PIN dimenticato',
+  '2fa_attivata': 'ha attivato la verifica in due passaggi',
+  '2fa_disattivata': 'ha disattivato la verifica in due passaggi',
+  dati_famiglia_esportati: 'ha scaricato i dati della famiglia',
+  account_eliminato: 'ha eliminato il suo account',
+  paghetta_impostata: 'ha impostato una paghetta',
+  paghetta_tolta: 'ha tolto una paghetta',
+  budget_creato: 'ha creato una voce di budget',
+  budget_modificato: 'ha modificato il budget',
+  budget_eliminato: 'ha eliminato una voce di budget',
 }
 
 export function Famiglia({ prefs, setPrefs }: { prefs: Prefs; setPrefs: (p: Prefs) => void }) {
@@ -54,20 +65,17 @@ export function Famiglia({ prefs, setPrefs }: { prefs: Prefs; setPrefs: (p: Pref
         </>
       ) : (
         <Card title="Area genitori" icon={<Lock size={20} />}>
-          <p className="muted">Inviti, rimozione membri e registro attività. Protetta dal tuo PIN, che il database controlla davvero: non basta avere il telefono in mano.</p>
+          <p className="muted">Inviti, rimozione membri e registro di chi ha fatto cosa. Protetta dal tuo PIN, che il database controlla davvero: non basta avere il telefono in mano.</p>
           <button className="btn primary" onClick={openParentArea}>Apri con il PIN</button>
         </Card>
       ))}
 
-      <Card title="Impostazioni" icon={<Settings size={20} />}>
+      <Card title="Come vedi l'app" icon={<Settings size={20} />}>
         <label className="check"><input type="checkbox" checked={prefs.bigText} onChange={(e) => setPrefs({ ...prefs, bigText: e.target.checked })} /> Caratteri grandi</label>
         <label className="check"><input type="checkbox" checked={prefs.highContrast} onChange={(e) => setPrefs({ ...prefs, highContrast: e.target.checked })} /> Contrasto alto</label>
-        <div className="actions">
-          <button className="btn ghost" onClick={() => supabase.auth.signOut()}><LogOut size={16} /> Esci</button>
-          <button className="btn ghost" onClick={async () => { if (window.confirm('Uscire da tutti i dispositivi?')) await supabase.auth.signOut({ scope: 'global' }) }}>Esci da tutti i dispositivi</button>
-        </div>
-        <p className="muted small">Esportazione e cancellazione dei dati arrivano nella sezione Privacy delle prossime fasi.</p>
       </Card>
+      <SecurityCard />
+      <DataCard />
     </div>
   )
 }

@@ -11,6 +11,8 @@ account, famiglia, inviti monouso, ruoli, PIN area genitori, Oggi, Settimana/Mes
 
 **Fase 3 (in sviluppo):** Riordino lampo (timer misurato dal server, conferma del genitore, classifica per compito) e Soldi (paghetta con PIN, lavoretti concordati, rimborsi tra membri, risparmi, budget di famiglia solo genitori). Migrazione `20261218000003_fase3_riordino_soldi.sql`.
 
+**Fase 4 (in sviluppo):** privacy e account: verifica in due passaggi per i genitori (l'area genitori richiede la sessione verificata), PIN dimenticato (si reimposta solo dopo aver rifatto l'accesso), scarica i miei dati / della famiglia (con PIN), elimina account / famiglia. Migrazione `20261218000004_fase4_privacy.sql`.
+
 **Fasi successive:** Impostazioni e privacy (esporta/cancella dati, 2FA genitori), offline completo, notifiche. Lo schema di riferimento per queste sezioni è in `docs/` (da rivedere: ha buchi di sicurezza, vedi commit).
 
 ## Stack

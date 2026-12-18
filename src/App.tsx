@@ -17,6 +17,7 @@ import { Accordi } from './screens/Accordi'
 import { Famiglia } from './screens/Famiglia'
 import type { Prefs } from './screens/Famiglia'
 import { APP_NAME } from './config'
+import { MfaChallenge } from './components/Security'
 
 export type Tab = 'oggi' | 'settimana' | 'scuola' | 'casa' | 'soldi' | 'accordi' | 'famiglia'
 // Famiglia si apre toccando il nome della famiglia in alto.
@@ -60,15 +61,29 @@ function useOnline() {
 export default function App() {
   const [session, setSession] = useState<Session | null | undefined>(undefined)
   const [recovering, setRecovering] = useState(false)
+  const [needMfa, setNeedMfa] = useState(false)
   const inviteCode = useMemo(readInvite, [])
   const [prefs, setPrefs] = usePrefs()
   const online = useOnline()
 
   useEffect(() => {
     if (!configured) return
-    void supabase.auth.getSession().then(({ data }) => setSession(data.session))
+    // Verifica in due passaggi: si chiede il codice all'accesso (non quando si rifà la password dentro l'app).
+    const checkMfa = async () => {
+      const { data } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
+      setNeedMfa(data?.nextLevel === 'aal2' && data.currentLevel !== 'aal2')
+    }
+    let hadSession = false
+    void supabase.auth.getSession().then(async ({ data }) => {
+      if (data.session) { hadSession = true; await checkMfa() }
+      setSession(data.session)
+    })
     const { data } = supabase.auth.onAuthStateChange((event, s) => {
       if (event === 'PASSWORD_RECOVERY') setRecovering(true)
+      if (event === 'SIGNED_IN' && !hadSession) void checkMfa()
+      if (event === 'MFA_CHALLENGE_VERIFIED') setNeedMfa(false)
+      if (event === 'SIGNED_OUT') setNeedMfa(false)
+      hadSession = Boolean(s)
       setSession(s)
     })
     return () => data.subscription.unsubscribe()
@@ -84,6 +99,7 @@ export default function App() {
       {!online && <div className="offline" role="status"><WifiOff size={16} /> Sei offline: le modifiche non vengono salvate finché non torna la connessione.</div>}
       {recovering ? <Auth initialMode="newpass" />
         : !session ? <Auth inviteCode={inviteCode} />
+        : needMfa ? <MfaChallenge onDone={() => setNeedMfa(false)} />
         : <Signed key={session.user.id} userId={session.user.id} inviteCode={inviteCode} prefs={prefs} setPrefs={setPrefs} />}
     </>
   )

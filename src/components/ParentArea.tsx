@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useRef, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Lock } from 'lucide-react'
 import { supabase, errorText } from '../lib/supabase'
@@ -47,6 +47,7 @@ export function ParentAreaProvider({ children }: { children: ReactNode }) {
 }
 
 function PinSheet({ hasPin, onDone }: { hasPin: boolean; onDone: (ok: boolean) => void }) {
+  const [forgot, setForgot] = useState(false)
   const [pin, setPin] = useState('')
   const [pin2, setPin2] = useState('')
   const [err, setErr] = useState<string | null>(null)
@@ -74,6 +75,8 @@ function PinSheet({ hasPin, onDone }: { hasPin: boolean; onDone: (ok: boolean) =
     }
   }
 
+  if (forgot) return <ForgotPin onDone={onDone} />
+
   return (
     <Sheet title={hasPin ? 'Area genitori' : 'Scegli il tuo PIN genitori'} onClose={() => onDone(false)}>
       <form onSubmit={submit} className="form">
@@ -92,6 +95,58 @@ function PinSheet({ hasPin, onDone }: { hasPin: boolean; onDone: (ok: boolean) =
         )}
         <ErrorNote text={err} />
         <button className="btn primary" disabled={busy}>{busy ? 'Controllo…' : 'Sblocca'}</button>
+        {hasPin && <button type="button" className="link" onClick={() => setForgot(true)}>Ho dimenticato il PIN</button>}
+      </form>
+    </Sheet>
+  )
+}
+
+/** PIN dimenticato: si rifà l'accesso con la password, poi si sceglie un PIN nuovo. */
+function ForgotPin({ onDone }: { onDone: (ok: boolean) => void }) {
+  const [hasMfa, setHasMfa] = useState(false)
+  const [code, setCode] = useState('')
+  useEffect(() => { void supabase.auth.mfa.listFactors().then(({ data }) => setHasMfa((data?.totp.length ?? 0) > 0)) }, [])
+  const [password, setPassword] = useState('')
+  const [pin, setPin] = useState('')
+  const [pin2, setPin2] = useState('')
+  const [err, setErr] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  async function submit(e: React.FormEvent) {
+    e.preventDefault()
+    setErr(null)
+    if (!/^\d{4,6}$/.test(pin)) return setErr('Il PIN ha da 4 a 6 cifre.')
+    if (pin !== pin2) return setErr('I due PIN non coincidono.')
+    setBusy(true)
+    try {
+      const { data: u } = await supabase.auth.getUser()
+      const email = u.user?.email
+      if (!email) throw new Error('Rifai l\u2019accesso e riprova.')
+      const { error: e1 } = await supabase.auth.signInWithPassword({ email, password })
+      if (e1) throw e1
+      if (hasMfa) {
+        const { data: f } = await supabase.auth.mfa.listFactors()
+        const v = await supabase.auth.mfa.challengeAndVerify({ factorId: f!.totp[0].id, code: code.trim() })
+        if (v.error) throw new Error('Codice dell\u2019app di autenticazione non valido.')
+      }
+      const { error: e2 } = await supabase.rpc('reset_parent_pin', { p_new_pin: pin })
+      if (e2) throw e2
+      const { data, error: e3 } = await supabase.rpc('unlock_parent_area', { p_pin: pin })
+      if (e3) throw e3
+      onDone(Boolean(data))
+    } catch (e) {
+      setErr(errorText(e))
+    } finally { setBusy(false) }
+  }
+  return (
+    <Sheet title="Nuovo PIN genitori" onClose={() => onDone(false)}>
+      <form onSubmit={submit} className="form">
+        <p className="muted">Per sicurezza scrivi la password del tuo account, poi scegli un PIN nuovo.</p>
+        <label>La tua password<input type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} /></label>
+        {hasMfa && <label>Codice dell'app di autenticazione<input inputMode="numeric" autoComplete="one-time-code" maxLength={6} className="code-input" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} /></label>}
+        <label>Nuovo PIN<input inputMode="numeric" autoComplete="off" maxLength={6} className="pin-input" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} /></label>
+        <label>Ripeti il PIN<input inputMode="numeric" autoComplete="off" maxLength={6} className="pin-input" value={pin2} onChange={(e) => setPin2(e.target.value.replace(/\D/g, ''))} /></label>
+        <ErrorNote text={err} />
+        <button className="btn primary" disabled={busy}>{busy ? 'Controllo…' : 'Salva il nuovo PIN'}</button>
       </form>
     </Sheet>
   )
