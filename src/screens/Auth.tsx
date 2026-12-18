@@ -1,0 +1,98 @@
+import { useState } from 'react'
+import { supabase, errorText } from '../lib/supabase'
+import { ErrorNote } from '../components/ui'
+import { APP_NAME, APP_SUBTITLE, APP_TAGLINE } from '../config'
+
+type Mode = 'login' | 'signup' | 'reset' | 'newpass'
+
+export function passwordProblem(p: string): string | null {
+  if (p.length < 10) return 'Almeno 10 caratteri.'
+  if (!/[a-z]/i.test(p) || !/\d/.test(p)) return 'Usa lettere e almeno un numero.'
+  return null
+}
+
+export function Auth({ initialMode = 'login', inviteCode }: { initialMode?: Mode; inviteCode?: string | null }) {
+  const [mode, setMode] = useState<Mode>(inviteCode ? 'signup' : initialMode)
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [err, setErr] = useState<string | null>(null)
+  const [info, setInfo] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault()
+    setErr(null); setInfo(null)
+    if ((mode === 'signup' || mode === 'newpass')) {
+      const p = passwordProblem(password)
+      if (p) return setErr(p)
+    }
+    setBusy(true)
+    try {
+      const redirect = window.location.origin + (inviteCode ? `/?invito=${encodeURIComponent(inviteCode)}` : '/')
+      if (mode === 'login') {
+        const { error } = await supabase.auth.signInWithPassword({ email, password })
+        if (error) throw error
+      } else if (mode === 'signup') {
+        const { error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: redirect } })
+        if (error) throw error
+        setInfo('Ti abbiamo mandato una email: apri il link per confermare l\u2019account, poi torna qui.')
+      } else if (mode === 'reset') {
+        const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + '/' })
+        if (error) throw error
+        setInfo('Se l\u2019email è registrata, riceverai un link per scegliere una nuova password.')
+      } else {
+        const { error } = await supabase.auth.updateUser({ password })
+        if (error) throw error
+        setInfo('Password aggiornata.')
+        window.location.replace('/')
+      }
+    } catch (e) {
+      setErr(errorText(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const titles: Record<Mode, string> = {
+    login: 'Accedi', signup: 'Crea il tuo account', reset: 'Password dimenticata', newpass: 'Nuova password',
+  }
+
+  return (
+    <div className="auth">
+      <div className="brand">
+        <img src="/icon.svg" alt="" width={56} height={56} />
+        <h1>{APP_NAME}</h1>
+        <p className="subtitle">{APP_SUBTITLE}</p>
+        <p>{APP_TAGLINE}</p>
+      </div>
+      <form className="card form" onSubmit={submit}>
+        <h2>{titles[mode]}</h2>
+        {inviteCode && mode === 'signup' && (
+          <p className="muted">Sei stato invitato in una famiglia. Crea il tuo account personale: dopo la conferma dell'email entri direttamente.</p>
+        )}
+        {mode !== 'newpass' && (
+          <label>Email
+            <input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+          </label>
+        )}
+        {mode !== 'reset' && (
+          <label>Password
+            <input type="password" required minLength={mode === 'login' ? 1 : 10}
+              autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+              value={password} onChange={(e) => setPassword(e.target.value)} />
+            {(mode === 'signup' || mode === 'newpass') && <small className="muted">Almeno 10 caratteri, con lettere e numeri. Solo tua: non usare quella di un altro familiare.</small>}
+          </label>
+        )}
+        <ErrorNote text={err} />
+        {info && <p className="info" role="status">{info}</p>}
+        <button className="btn primary" disabled={busy}>{busy ? 'Un attimo…' : titles[mode]}</button>
+        <div className="auth-links">
+          {mode !== 'login' && mode !== 'newpass' && <button type="button" className="link" onClick={() => setMode('login')}>Ho già un account</button>}
+          {mode === 'login' && <button type="button" className="link" onClick={() => setMode('signup')}>Crea un account</button>}
+          {mode === 'login' && <button type="button" className="link" onClick={() => setMode('reset')}>Password dimenticata?</button>}
+        </div>
+      </form>
+      <p className="privacy-note">Niente pubblicità, niente vendita di dati, niente posizione. I dati della tua famiglia li vede solo la tua famiglia.</p>
+    </div>
+  )
+}

@@ -1,0 +1,133 @@
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import type { Session } from '@supabase/supabase-js'
+import { Sun, CalendarDays, ShoppingCart, Handshake, Users, Plus, WifiOff } from 'lucide-react'
+import { supabase, configured } from './lib/supabase'
+import { FamilyProvider, useLoadFamily } from './lib/family'
+import { ParentAreaProvider } from './components/ParentArea'
+import { AddSheet } from './components/AddSheet'
+import { Auth } from './screens/Auth'
+import { Onboarding } from './screens/Onboarding'
+import { Oggi } from './screens/Oggi'
+import { Settimana } from './screens/Settimana'
+import { Spesa } from './screens/Spesa'
+import { Accordi } from './screens/Accordi'
+import { Famiglia } from './screens/Famiglia'
+import type { Prefs } from './screens/Famiglia'
+import { APP_NAME } from './config'
+
+type Tab = 'oggi' | 'settimana' | 'spesa' | 'accordi' | 'famiglia'
+const TABS: { id: Tab; label: string; icon: typeof Sun }[] = [
+  { id: 'oggi', label: 'Oggi', icon: Sun },
+  { id: 'settimana', label: 'Settimana', icon: CalendarDays },
+  { id: 'spesa', label: 'Spesa', icon: ShoppingCart },
+  { id: 'accordi', label: 'Accordi', icon: Handshake },
+  { id: 'famiglia', label: 'Famiglia', icon: Users },
+]
+
+function readInvite(): string | null {
+  const code = new URLSearchParams(window.location.search).get('invito')
+  return code && /^[A-Za-z0-9-]{6,20}$/.test(code) ? code.toUpperCase() : null
+}
+
+function usePrefs(): [Prefs, (p: Prefs) => void] {
+  const [prefs, setPrefs] = useState<Prefs>(() => {
+    try { return { bigText: false, highContrast: false, ...JSON.parse(localStorage.getItem('prefs') ?? '{}') } }
+    catch { return { bigText: false, highContrast: false } }
+  })
+  useEffect(() => {
+    localStorage.setItem('prefs', JSON.stringify(prefs))
+    document.documentElement.classList.toggle('big-text', prefs.bigText)
+    document.documentElement.classList.toggle('high-contrast', prefs.highContrast)
+  }, [prefs])
+  return [prefs, setPrefs]
+}
+
+function useOnline() {
+  const [online, setOnline] = useState(navigator.onLine)
+  useEffect(() => {
+    const on = () => setOnline(true), off = () => setOnline(false)
+    window.addEventListener('online', on); window.addEventListener('offline', off)
+    return () => { window.removeEventListener('online', on); window.removeEventListener('offline', off) }
+  }, [])
+  return online
+}
+
+export default function App() {
+  const [session, setSession] = useState<Session | null | undefined>(undefined)
+  const [recovering, setRecovering] = useState(false)
+  const inviteCode = useMemo(readInvite, [])
+  const [prefs, setPrefs] = usePrefs()
+  const online = useOnline()
+
+  useEffect(() => {
+    if (!configured) return
+    void supabase.auth.getSession().then(({ data }) => setSession(data.session))
+    const { data } = supabase.auth.onAuthStateChange((event, s) => {
+      if (event === 'PASSWORD_RECOVERY') setRecovering(true)
+      setSession(s)
+    })
+    return () => data.subscription.unsubscribe()
+  }, [])
+
+  if (!configured) {
+    return <div className="auth"><div className="card"><h2>{APP_NAME}</h2><p>Manca la configurazione di Supabase: copia <code>.env.example</code> in <code>.env.local</code> e inserisci URL e chiave pubblica.</p></div></div>
+  }
+  if (session === undefined) return <div className="splash" aria-busy="true">Carico…</div>
+
+  return (
+    <>
+      {!online && <div className="offline" role="status"><WifiOff size={16} /> Sei offline: le modifiche non vengono salvate finché non torna la connessione.</div>}
+      {recovering ? <Auth initialMode="newpass" />
+        : !session ? <Auth inviteCode={inviteCode} />
+        : <Signed key={session.user.id} userId={session.user.id} inviteCode={inviteCode} prefs={prefs} setPrefs={setPrefs} />}
+    </>
+  )
+}
+
+function Signed({ userId, inviteCode, prefs, setPrefs }: { userId: string; inviteCode: string | null; prefs: Prefs; setPrefs: (p: Prefs) => void }) {
+  const { me, family, members, loading, reload } = useLoadFamily(userId)
+  const [tab, setTab] = useState<Tab>('oggi')
+  const [adding, setAdding] = useState(false)
+  const memberById = useCallback((id: string | null | undefined) => members.find((m) => m.id === id), [members])
+
+  // Se i membri cambiano (nuovo ingresso, rimozione) ricarico.
+  useEffect(() => {
+    if (!family) return
+    const ch = supabase.channel(`members-${family.id}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'members', filter: `family_id=eq.${family.id}` }, () => void reload())
+      .subscribe()
+    return () => { void supabase.removeChannel(ch) }
+  }, [family, reload])
+
+  if (loading) return <div className="splash" aria-busy="true">Carico…</div>
+  if (!me || !family) return <Onboarding inviteCode={inviteCode} onDone={reload} onLogout={() => supabase.auth.signOut()} />
+
+  const value = { me, family, members, isParent: me.role === 'parent', memberById, reload }
+
+  return (
+    <FamilyProvider value={value}>
+      <ParentAreaProvider>
+        <div className="app">
+          <main id="main">
+            {tab === 'oggi' && <Oggi />}
+            {tab === 'settimana' && <Settimana />}
+            {tab === 'spesa' && <Spesa />}
+            {tab === 'accordi' && <Accordi />}
+            {tab === 'famiglia' && <Famiglia prefs={prefs} setPrefs={setPrefs} />}
+          </main>
+          {(tab === 'oggi' || tab === 'settimana') && (
+            <button className="fab" onClick={() => setAdding(true)} aria-label="Aggiungi"><Plus size={26} /><span>Aggiungi</span></button>
+          )}
+          <nav className="tabbar" aria-label="Sezioni">
+            {TABS.map(({ id, label, icon: Icon }) => (
+              <button key={id} className={tab === id ? 'on' : ''} aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}>
+                <Icon size={22} aria-hidden /><span>{label}</span>
+              </button>
+            ))}
+          </nav>
+          {adding && <AddSheet onClose={() => setAdding(false)} />}
+        </div>
+      </ParentAreaProvider>
+    </FamilyProvider>
+  )
+}
