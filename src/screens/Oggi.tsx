@@ -9,6 +9,7 @@ import type { Tab } from '../App'
 import type { CasaView } from './Casa'
 import type { ExtraJob, TidyRun } from '../lib/types'
 import { mmss } from '../lib/money'
+import { write } from '../lib/offline'
 import { Card, Empty } from '../components/ui'
 import { AgendaRow } from '../components/AgendaRow'
 import { PaperworkRow } from '../components/PaperworkRow'
@@ -128,15 +129,22 @@ function AtHome({ go }: { go: Go }) {
   const mine = resp.rows.filter((r) => r.active && assignee(r, t) === me.id
     && !done.rows.some((d) => d.responsibility_id === r.id && d.period_start === periodStart(r, t)))
   const dinner = menu.rows.find((m) => m.day === t && m.meal === 'cena')
-  if (resp.loading || (mine.length === 0 && !dinner)) return null
+  const [justDone, setJustDone] = useState<string[]>([])
+  async function markDone(r: Responsibility) {
+    setJustDone((x) => [...x, r.id])
+    const { error } = await write({ kind: 'insert', table: 'responsibility_done', values: { responsibility_id: r.id, period_start: periodStart(r, t) } })
+    if (error) setJustDone((x) => x.filter((id) => id !== r.id))
+  }
+  if (resp.loading || (mine.length === 0 && !dinner && justDone.length === 0)) return null
   return (
     <Card title="A casa oggi" icon={<House size={20} />}>
-      {mine.map((r) => (
-        <button key={r.id} className="row row-btn" onClick={() => go('casa', 'turni')}>
-          <span className="row-main"><RespIcon id={r.icon} /><span className="row-title">{r.title}</span></span>
-          <span className="pill pill-soon">tocca a te</span>
-        </button>
+      {mine.filter((r) => !justDone.includes(r.id)).map((r) => (
+        <div key={r.id} className="row">
+          <button className="row-main row-btn-plain" onClick={() => go('casa', 'turni')}><RespIcon id={r.icon} /><span className="row-text"><span className="row-title">{r.title}</span><span className="row-meta">tocca a te</span></span></button>
+          <button className="btn small primary" onClick={() => markDone(r)}>Fatto</button>
+        </div>
       ))}
+      {justDone.length > 0 && <p className="muted small">Segnato come fatto. Bravo/a!</p>}
       {dinner && (
         <button className="row row-btn" onClick={() => go('casa', 'menu')}>
           <span className="row-main"><Utensils size={22} aria-hidden /><span className="row-text"><span className="row-title">Stasera: {dinner.dish}</span>

@@ -66,11 +66,11 @@ export function ErrorNote({ text }: { text: string | null }) {
   return <p className="error" role="alert">{text}</p>
 }
 
-export function Segmented<T extends string>({ value, options, onChange, label }: {
-  value: T; options: { id: T; label: string }[]; onChange: (v: T) => void; label: string
+export function Segmented<T extends string>({ value, options, onChange, label, wrap }: {
+  value: T; options: { id: T; label: string }[]; onChange: (v: T) => void; label: string; wrap?: boolean
 }) {
   return (
-    <div className="segmented" role="radiogroup" aria-label={label}>
+    <div className={wrap ? 'segmented wrap' : 'segmented'} role="radiogroup" aria-label={label}>
       {options.map((o) => (
         <button key={o.id} role="radio" aria-checked={value === o.id}
           className={value === o.id ? 'on' : ''} onClick={() => onChange(o.id)}>

@@ -89,7 +89,7 @@ export function Scuola() {
 }
 
 function AddBtn({ onClick, label }: { onClick: () => void; label: string }) {
-  return <button className="icon-btn" onClick={onClick} aria-label={label}><Plus size={20} /></button>
+  return <button className="btn small add-btn" onClick={onClick} aria-label={label}><Plus size={16} /> Aggiungi</button>
 }
 
 const PLACEHOLDER: Record<SchoolKind, string> = {

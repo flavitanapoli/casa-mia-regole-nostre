@@ -82,7 +82,7 @@ function AllowanceCard({ memberId }: { memberId: string }) {
       {mine.length > 0 && <p className="muted small">Ultime date: {mine.map((p) => `${euro(p.amount_cents)} il ${shortDate(p.paid_on)}`).join(', ')}</p>}
       {isParent && (
         <div className="actions">
-          {a && <button className="btn small primary" onClick={paid}><Check size={16} /> Segna come data oggi</button>}
+          {a && <button className="btn small primary" onClick={paid}><Check size={16} /> Paghetta data oggi</button>}
           <button className="btn small ghost" onClick={edit}><Lock size={14} /> {a ? 'Cambia' : 'Imposta'}</button>
         </div>
       )}
@@ -134,7 +134,7 @@ function JobsCard({ memberId, jobs }: { memberId: string; jobs: ExtraJob[] }) {
   const done = jobs.filter((j) => j.status === 'pagato').slice(0, 3)
   return (
     <Card title="Lavoretti extra" icon={<Hammer size={20} />}
-      action={<button className="icon-btn" onClick={() => setAdding(true)} aria-label="Nuovo lavoretto"><Plus size={20} /></button>}>
+      action={<button className="btn small add-btn" onClick={() => setAdding(true)} aria-label="Nuovo lavoretto"><Plus size={16} /> Aggiungi</button>}>
       <p className="muted small">{isParent ? `Lavori in più, pagati, decisi insieme prima di farli.` : 'Vuoi guadagnare qualcosa? Proponi un lavoro in più e la cifra: se i tuoi genitori sono d\'accordo, lo fai e vieni pagato.'}</p>
       {recent.length === 0 ? <Empty>Nessun lavoretto in corso{isParent ? ` per ${memberById(memberId)?.display_name ?? ''}` : ''}.</Empty>
         : recent.map((j) => <JobRow key={j.id} job={j} />)}
@@ -213,7 +213,7 @@ function SavingsCard({ memberId }: { memberId: string }) {
   }
   return (
     <Card title="Risparmi" icon={<PiggyBank size={20} />}
-      action={own ? <button className="icon-btn" onClick={() => setAdding(true)} aria-label="Nuovo obiettivo"><Plus size={20} /></button> : undefined}>
+      action={own ? <button className="btn small add-btn" onClick={() => setAdding(true)} aria-label="Nuovo obiettivo"><Plus size={16} /> Aggiungi</button> : undefined}>
       {mine.length === 0 ? <Empty>{own ? 'Metti un obiettivo, per esempio "Cuffie: 60 €", e segna quanto hai messo da parte.' : 'Nessun obiettivo di risparmio.'}</Empty>
         : mine.map((g) => {
           const pct = Math.min(100, Math.round((g.saved_cents / g.target_cents) * 100))
@@ -267,7 +267,7 @@ function ReimbCard({ rows }: { rows: Reimbursement[] }) {
   }
   return (
     <Card title="Rimborsi tra noi" icon={<ArrowLeftRight size={20} />}
-      action={<button className="icon-btn" onClick={() => setAdding(true)} aria-label="Nuovo rimborso"><Plus size={20} /></button>}>
+      action={<button className="btn small add-btn" onClick={() => setAdding(true)} aria-label="Nuovo rimborso"><Plus size={16} /> Aggiungi</button>}>
       <p className="muted small">Chi ha anticipato soldi per qualcun altro? Scrivilo qui così nessuno se lo dimentica.</p>
       {open.length === 0 ? <Empty>Nessun conto in sospeso.</Empty> : open.map((r) => {
         const debtor = memberById(r.debtor_id), creditor = memberById(r.creditor_id)
@@ -279,8 +279,8 @@ function ReimbCard({ rows }: { rows: Reimbursement[] }) {
               <span className="row-meta">{r.title} · {shortDate(r.created_at.slice(0, 10))}</span>
             </span>
             <span className="row-side">
-              {(owedToMe || isParent) && <button className="btn small primary" onClick={() => close(r, 'saldato')}>{owedToMe ? 'Ricevuti' : 'Saldato'}</button>}
-              {(r.created_by === me.id || isParent) && <button className="btn small ghost" onClick={() => close(r, 'annullato')}>Annulla</button>}
+              {(owedToMe || isParent) && <button className="btn small primary" onClick={() => close(r, 'saldato')}>{owedToMe ? 'Li ho ricevuti' : r.debtor_id === me.id ? 'Ho pagato' : 'Segna come pagato'}</button>}
+              {(r.created_by === me.id || isParent) && <button className="btn small ghost" onClick={() => close(r, 'annullato')}>Non vale più</button>}
             </span>
           </div>
         )

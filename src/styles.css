@@ -44,7 +44,7 @@ p { margin: 0.4rem 0; }
 .privacy-note { text-align: center; color: var(--muted); font-size: 0.85rem; margin-top: 18px; }
 
 /* Layout */
-.app { min-height: 100dvh; padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+.app { min-height: 100dvh; padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
 main { max-width: 980px; margin: 0 auto; padding: 18px 14px; }
 .screen { display: flex; flex-direction: column; gap: 14px; }
 .screen-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
@@ -103,8 +103,8 @@ main { max-width: 980px; margin: 0 auto; padding: 18px 14px; }
 /* Forms */
 .form { display: flex; flex-direction: column; gap: 12px; }
 .form label, .field { display: flex; flex-direction: column; gap: 5px; font-weight: 650; font-size: 0.95rem; }
-.form label.check, label.check { flex-direction: row; align-items: center; gap: 10px; font-weight: 500; padding: 6px 0; }
-label.check input { width: 22px; height: 22px; accent-color: var(--pink); }
+.form label.check, label.check { display: flex; flex-direction: row; align-items: center; gap: 10px; font-weight: 500; padding: 6px 0; }
+label.check input { width: 22px; height: 22px; accent-color: var(--pink); flex: none; }
 input:not([type=checkbox]), select, textarea { border: 1.5px solid var(--line); background: #fffdfb; border-radius: 14px; padding: 11px 12px; font-size: 1rem; width: 100%; font-weight: 500; }
 input:focus, select:focus, textarea:focus { border-color: var(--violet); outline: none; box-shadow: 0 0 0 3px var(--violet-soft); }
 .pin-input, .code-input { letter-spacing: 0.4em; font-size: 1.4rem !important; text-align: center; font-weight: 800 !important; }
@@ -261,3 +261,7 @@ a.btn { text-decoration: none; }
 .btn.danger:disabled { opacity: 0.5; cursor: not-allowed; }
 .danger-title { margin-top: 14px; color: #991b1b; font-size: 0.95rem; }
 .link.light { color: #fff; }
+.row-btn-plain { background: none; border: 0; padding: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.add-btn { padding: 6px 12px; flex: none; }
+.segmented.wrap { flex-wrap: wrap; border-radius: 20px; overflow: visible; }
+.segmented.wrap button { flex: 1 1 30%; }

@@ -60,7 +60,7 @@ export function Menu() {
             <section key={d} className={`day ${d === today() ? 'is-today' : ''}`} style={{ background: dayColor(parseDay(d)) }}>
               <header>
                 <h3><span className="dname">{weekdayName(parseDay(d))}</span> {parseDay(d).getDate()}</h3>
-                <button className="icon-btn subtle" onClick={() => setEditing({ day: d })} aria-label={`Proponi un piatto per ${weekdayName(parseDay(d))}`}><Plus size={18} /></button>
+                <button className="icon-btn subtle" onClick={() => setEditing({ day: d })} aria-label={`Proponi un piatto per ${weekdayName(parseDay(d))}`}><Plus size={18} /> <span className="small">Proponi</span></button>
               </header>
               {dayEntries.length === 0 && <p className="muted small">Ancora da decidere</p>}
               {dayEntries.map((e) => {

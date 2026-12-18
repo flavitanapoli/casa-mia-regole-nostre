@@ -102,7 +102,7 @@ function RespCard({ r, done, onEdit, onQueued }: { r: Responsibility; done: Resp
         {current ? (
           <>
             <span className="pill pill-calm"><Check size={14} /> Fatto{memberById(current.done_by) && current.done_by !== current.member_id ? ` (segnato da ${memberById(current.done_by)!.display_name})` : ''}</span>
-            {canUndo && <button className="icon-btn subtle" onClick={undo} aria-label="Annulla fatto"><Undo2 size={18} /></button>}
+            {canUndo && <button className="btn small ghost" onClick={undo}><Undo2 size={16} /> Annulla</button>}
           </>
         ) : canMark && turn ? (
           <button className="btn small primary" onClick={mark}><Check size={16} /> Fatto</button>

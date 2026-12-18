@@ -62,7 +62,7 @@ export function AddSheet({ onClose, defaultDay }: { onClose: () => void; default
   return (
     <Sheet title="Aggiungi" onClose={onClose}>
       <form className="form" onSubmit={submit}>
-        <Segmented label="Tipo" value={what} onChange={setWhat} options={kinds} />
+        <Segmented label="Tipo" value={what} onChange={setWhat} options={kinds} wrap />
         <label>Cosa
           <input required maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)}
             placeholder={paper ? 'Es. Autorizzazione gita' : 'Es. Verifica di storia'} />

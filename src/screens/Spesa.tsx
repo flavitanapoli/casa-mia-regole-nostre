@@ -60,7 +60,7 @@ export function Spesa({ embedded = false }: { embedded?: boolean }) {
 
   return (
     <div className={embedded ? 'stack' : 'screen'}>
-      <Card title="Lista della spesa" icon={<ShoppingCart size={20} />}
+      <Card title={embedded ? "Cosa manca?" : "Lista della spesa"} icon={<ShoppingCart size={20} />}
         action={<span className="pill pill-calm">{toBuy} da prendere</span>}>
         <form className="add-inline" onSubmit={add}>
           <input aria-label="Cosa serve" maxLength={80} placeholder="Latte, pane, shampoo…" value={name} onChange={(e) => setName(e.target.value)} />

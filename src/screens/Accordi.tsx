@@ -96,6 +96,13 @@ function AgreementCard({ a, onEdit, onTalk, onHistory }: { a: Agreement; onEdit?
   )
 }
 
+const EXAMPLES = [
+  { title: 'Telefono fuori dalla camera di notte', what: 'Dalle 22:30 il telefono si ricarica in cucina, fino alla mattina.', why: 'Si dorme meglio e la mattina si parte più sereni.', consequences: 'Se salta, la sera dopo il telefono va in cucina alle 21:30.' },
+  { title: 'Rientro il sabato sera', what: 'Il sabato si rientra entro mezzanotte. Se si fa tardi, un messaggio prima delle 23:30.', why: 'Per stare tranquilli, non per controllare.', consequences: 'Se manca il messaggio, il sabato dopo si rientra alle 23.' },
+  { title: 'Videogiochi nei giorni di scuola', what: 'Dal lunedì al venerdì si gioca dopo i compiti, al massimo un\u2019ora e mezza.', why: 'Prima il dovere, poi il gioco: senza discussioni ogni sera.', consequences: 'Se si sfora, il giorno dopo niente videogiochi.' },
+  { title: 'Telefoni a tavola', what: 'A pranzo e a cena i telefoni stanno nel cestino, anche quelli dei genitori.', why: 'È l\u2019unico momento in cui siamo tutti insieme.', consequences: 'Chi lo usa sparecchia da solo.' },
+]
+
 function AgreementForm({ a, onClose }: { a: Agreement | null; onClose: () => void }) {
   const { members } = useFamily()
   const [f, setF] = useState({
@@ -124,6 +131,14 @@ function AgreementForm({ a, onClose }: { a: Agreement | null; onClose: () => voi
 
   return (
     <Sheet title={a ? 'Modifica accordo' : 'Nuovo accordo'} onClose={onClose}>
+      {!a && !f.title && (
+        <div className="templates">
+          <p className="muted small">Non sai da dove partire? Tocca un esempio e cambialo come volete voi.</p>
+          <div className="chips">
+            {EXAMPLES.map((x) => <button key={x.title} type="button" className="chip" onClick={() => setF({ ...f, ...x })}>{x.title}</button>)}
+          </div>
+        </div>
+      )}
       <form className="form" onSubmit={save}>
         <label>Titolo<input required maxLength={120} value={f.title} onChange={set('title')} placeholder="Es. Telefono fuori dalla camera di notte" /></label>
         <label>Cosa<textarea maxLength={1000} rows={2} value={f.what} onChange={set('what')} placeholder="Cosa abbiamo deciso, in concreto" /></label>
