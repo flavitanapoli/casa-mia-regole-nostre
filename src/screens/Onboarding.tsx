@@ -1,21 +1,36 @@
 import { useState } from 'react'
 import { supabase, errorText } from '../lib/supabase'
 import { ErrorNote, Segmented } from '../components/ui'
+import { CreateWizard } from './CreateWizard'
 import { MEMBER_COLORS } from '../lib/types'
 
 export function Onboarding({ inviteCode, onDone, onLogout }: { inviteCode: string | null; onDone: () => void; onLogout: () => void }) {
-  const [path, setPath] = useState<'create' | 'join'>(inviteCode ? 'join' : 'create')
+  const [path, setPath] = useState<'choose' | 'create' | 'join'>(inviteCode ? 'join' : 'choose')
+  if (path === 'create') return <CreateWizard onDone={onDone} onBack={() => setPath('choose')} />
   return (
     <div className="auth">
       <div className="brand">
         <h1>Benvenuta, benvenuto</h1>
-        <p>Prima cosa: crea la famiglia, oppure entra in quella che ti ha invitato.</p>
+        <p>Per iniziare serve una famiglia.</p>
       </div>
-      <div className="card form">
-        <Segmented label="Cosa vuoi fare" value={path} onChange={setPath}
-          options={[{ id: 'create', label: 'Creo la famiglia' }, { id: 'join', label: 'Ho un codice invito' }]} />
-        {path === 'create' ? <CreateFamily onDone={onDone} /> : <JoinFamily code={inviteCode} onDone={onDone} />}
-      </div>
+      {path === 'choose' ? (
+        <div className="choices">
+          <button className="choice" onClick={() => setPath('create')}>
+            <b>Creo la mia famiglia</b>
+            <span className="muted">Sono un genitore e inizio io. Poi invito gli altri.</span>
+          </button>
+          <button className="choice" onClick={() => setPath('join')}>
+            <b>Mi hanno invitato</b>
+            <span className="muted">Ho ricevuto un link o un codice da un genitore.</span>
+          </button>
+        </div>
+      ) : (
+        <div className="card form">
+          <h2>Entra nella tua famiglia</h2>
+          <JoinFamily code={inviteCode} onDone={onDone} />
+          {!inviteCode && <button className="link" onClick={() => setPath('choose')}>Indietro</button>}
+        </div>
+      )}
       <button className="link center" onClick={onLogout}>Esci</button>
     </div>
   )
@@ -29,51 +44,6 @@ function ColorPicker({ value, onChange }: { value: string; onChange: (c: string)
           className={value === c ? 'swatch on' : 'swatch'} style={{ background: c }} onClick={() => onChange(c)} />
       ))}
     </div>
-  )
-}
-
-function CreateFamily({ onDone }: { onDone: () => void }) {
-  const [family, setFamily] = useState('')
-  const [name, setName] = useState('')
-  const [color, setColor] = useState(MEMBER_COLORS[0])
-  const [pin, setPin] = useState('')
-  const [pin2, setPin2] = useState('')
-  const [err, setErr] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
-
-  async function submit(e: React.FormEvent) {
-    e.preventDefault()
-    setErr(null)
-    if (!/^\d{4,6}$/.test(pin)) return setErr('Il PIN genitori ha da 4 a 6 cifre.')
-    if (pin !== pin2) return setErr('I due PIN non coincidono.')
-    setBusy(true)
-    const { error } = await supabase.rpc('create_family', {
-      p_family_name: family, p_display_name: name, p_pin: pin, p_color: color,
-    })
-    setBusy(false)
-    if (error) setErr(errorText(error)); else onDone()
-  }
-
-  return (
-    <form onSubmit={submit} className="form">
-      <label>Nome della famiglia
-        <input required maxLength={60} placeholder="Es. Casa Rossi" value={family} onChange={(e) => setFamily(e.target.value)} />
-      </label>
-      <label>Il tuo nome
-        <input required maxLength={40} placeholder="Es. Giulia" value={name} onChange={(e) => setName(e.target.value)} />
-      </label>
-      <div className="field"><span>Il tuo colore</span><ColorPicker value={color} onChange={setColor} /></div>
-      <label>PIN genitori
-        <input inputMode="numeric" autoComplete="off" maxLength={6} className="pin-input" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} />
-        <small className="muted">Protegge inviti, accordi e rimozioni anche se il telefono resta sul tavolo.</small>
-      </label>
-      <label>Ripeti il PIN
-        <input inputMode="numeric" autoComplete="off" maxLength={6} className="pin-input" value={pin2} onChange={(e) => setPin2(e.target.value.replace(/\D/g, ''))} />
-      </label>
-      <ErrorNote text={err} />
-      <button className="btn primary" disabled={busy}>{busy ? 'Creo…' : 'Crea la famiglia'}</button>
-      <p className="muted small">Chi crea la famiglia è un genitore. Gli altri entrano solo con un tuo invito.</p>
-    </form>
   )
 }
 

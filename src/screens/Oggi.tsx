@@ -1,5 +1,5 @@
-import { useMemo } from 'react'
-import { Sun, Hourglass, Brain, CalendarCheck } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { Sun, Hourglass, Brain, CalendarCheck, Sparkles, X } from 'lucide-react'
 import { useFamily, useLive } from '../lib/family'
 import { daysFromToday, longDate, today } from '../lib/dates'
 import type { AgendaItem, Paperwork } from '../lib/types'
@@ -28,6 +28,8 @@ export function Oggi() {
         <p className="muted">{longDate(t)}</p>
         <h1>Ciao {me.display_name}</h1>
       </header>
+
+      <Welcome isParent={isParent} />
 
       {isParent && (
         <Card title="Da decidere, firmare o pagare" icon={<Brain size={20} />} className="card-accent">
@@ -58,5 +60,29 @@ export function Oggi() {
         </Card>
       </div>
     </div>
+  )
+}
+
+function Welcome({ isParent }: { isParent: boolean }) {
+  const [show, setShow] = useState(() => localStorage.getItem('welcome') === '1' || localStorage.getItem('welcome') === null)
+  if (!show) return null
+  const close = () => { localStorage.setItem('welcome', '0'); setShow(false) }
+  return (
+    <Card title="Da dove iniziare" icon={<Sparkles size={20} />} className="card-accent"
+      action={<button className="icon-btn subtle" onClick={close} aria-label="Chiudi i suggerimenti"><X size={18} /></button>}>
+      {isParent ? (
+        <ol className="tips">
+          <li>Tocca <b>Aggiungi</b> in basso e inserisci la prima scadenza, per esempio una verifica o un'autorizzazione da firmare.</li>
+          <li>In <b>Spesa</b> aggiungi cosa manca: lo vedono tutti in tempo reale.</li>
+          <li>In <b>Famiglia</b> trovi gli inviti, se non li hai ancora mandati.</li>
+        </ol>
+      ) : (
+        <ol className="tips">
+          <li>Tocca <b>Aggiungi</b> e inserisci le tue verifiche e i tuoi impegni: li vedono solo i tuoi genitori, non i fratelli.</li>
+          <li>In <b>Accordi</b> trovi le regole di casa. Se una non ti convince, usa <b>Parliamone</b>: ti rispondono entro 24 ore.</li>
+        </ol>
+      )}
+      <button className="btn small ghost" onClick={close}>Ho capito</button>
+    </Card>
   )
 }
