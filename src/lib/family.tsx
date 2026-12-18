@@ -67,7 +67,7 @@ export function useLive<T>(table: string, familyId: string, order: { column: str
   useEffect(() => {
     void load()
     const ch = supabase
-      .channel(`${table}-${familyId}`)
+      .channel(`${table}-${familyId}-${Math.random().toString(36).slice(2, 8)}`)
       .on('postgres_changes', { event: '*', schema: 'public', table, filter: `family_id=eq.${familyId}` }, () => void load())
       .subscribe()
     const onFocus = () => void load()

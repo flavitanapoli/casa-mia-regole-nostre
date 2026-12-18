@@ -30,6 +30,7 @@ export function AgendaRow({ item, showCountdown = false, compact = false }: { it
           {!compact && (
             <span className="row-meta">
               <span className="tag">{KIND_LABEL[item.kind]}</span>
+              {item.subject && <span className="tag tag-soft">{item.subject}</span>}
               <Who member={who} />
               {driver && <span>accompagna {driver.display_name}</span>}
               {item.notes && <span className="note">{item.notes}</span>}

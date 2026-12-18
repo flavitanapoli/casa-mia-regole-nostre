@@ -7,7 +7,9 @@ App web installabile (PWA) per famiglie con figli dai 14 anni in su: scadenze, c
 **Fase 1 (in sviluppo, non ancora da consegnare alle famiglie):**
 account, famiglia, inviti monouso, ruoli, PIN area genitori, Oggi, Settimana/Mese, cose da firmare o pagare, lista della spesa per reparti, accordi con storico versioni e "Parliamone" (risposta entro 24 ore), registro attività.
 
-**Fasi successive:** Scuola, Casa (menu con cuori, responsabilità a rotazione, serata a tema), Riordino lampo, Soldi, Impostazioni e privacy (esporta/cancella dati, 2FA genitori), offline completo, notifiche. Lo schema di riferimento per queste sezioni è in `docs/` (da rivedere: ha buchi di sicurezza, vedi commit).
+**Fase 2 (in sviluppo):** Scuola (verifiche, da studiare, da portare, firme; niente voti per scelta) e Casa (turni a rotazione calcolati dal server, menu della settimana proposto a turno dai ragazzi con cuori e "più amati", lista della spesa, serata a tema della domenica con archivio e voti da 1 a 5). Migrazione `20261218000002_fase2_scuola_casa.sql`, test in `supabase/tests/20_fase2_test.sql`.
+
+**Fasi successive:** Riordino lampo, Soldi, Impostazioni e privacy (esporta/cancella dati, 2FA genitori), offline completo, notifiche. Lo schema di riferimento per queste sezioni è in `docs/` (da rivedere: ha buchi di sicurezza, vedi commit).
 
 ## Stack
 

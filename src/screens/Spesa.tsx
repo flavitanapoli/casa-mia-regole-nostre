@@ -19,7 +19,7 @@ const GUESS: [RegExp, Department][] = [
 ]
 const guess = (s: string): Department => GUESS.find(([re]) => re.test(s))?.[1] ?? 'altro'
 
-export function Spesa() {
+export function Spesa({ embedded = false }: { embedded?: boolean }) {
   const { family, memberById } = useFamily()
   const list = useLive<ShoppingItem>('shopping_items', family.id, [{ column: 'created_at' }])
   const [name, setName] = useState('')
@@ -53,7 +53,7 @@ export function Spesa() {
   const checked = list.rows.length - toBuy
 
   return (
-    <div className="screen">
+    <div className={embedded ? 'stack' : 'screen'}>
       <Card title="Lista della spesa" icon={<ShoppingCart size={20} />}
         action={<span className="pill pill-calm">{toBuy} da prendere</span>}>
         <form className="add-inline" onSubmit={add}>

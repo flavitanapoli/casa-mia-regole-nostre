@@ -197,3 +197,34 @@ a.btn { text-decoration: none; }
 .template-check { width: 24px; height: 24px; border-radius: 8px; border: 2px solid var(--line); display: grid; place-items: center; flex: none; color: #fff; }
 .template.on .template-check { background: var(--pink); border-color: var(--pink); }
 .tips { margin: 4px 0 8px; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+
+/* Fase 2: Scuola e Casa */
+.title-row { display: flex; align-items: center; gap: 10px; }
+.stack { display: flex; flex-direction: column; gap: 14px; }
+.tag-soft { background: #fef3c7; color: #854d0e; }
+.familybar-hint { color: var(--violet); font-weight: 700; font-size: 0.8rem; white-space: nowrap; }
+.row-btn { width: 100%; background: none; border: 0; border-bottom: 1px solid var(--line); text-align: left; cursor: pointer; font: inherit; color: inherit; }
+.resp { border-top: 6px solid var(--line); }
+.resp-mine { background: linear-gradient(135deg, #fff1f6, #fff 70%); }
+.resp-turn { font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1.5px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 12px; font-weight: 600; cursor: pointer; font-size: 0.88rem; }
+.chip:hover { border-color: var(--pink); }
+.icon-pick { display: flex; flex-wrap: wrap; gap: 6px; }
+.icon-pick button { width: 46px; height: 46px; border-radius: 14px; border: 1.5px solid var(--line); background: #fff; display: grid; place-items: center; cursor: pointer; }
+.icon-pick button.on { border-color: var(--pink); background: var(--pink-soft); box-shadow: 0 0 0 2px var(--pink); }
+.rotation { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 4px; font-weight: 500; }
+.rotation li { display: flex; gap: 10px; align-items: center; }
+.heart { display: inline-flex; align-items: center; gap: 3px; border: 1.5px solid var(--line); background: #fff; color: var(--muted); border-radius: 999px; padding: 5px 9px; cursor: pointer; min-height: 36px; }
+.heart.on { color: var(--pink); border-color: var(--pink); background: #fff1f6; }
+.night-details { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-direction: column; gap: 6px; }
+.night-details li { display: flex; gap: 8px; align-items: flex-start; }
+.night-details li svg { margin-top: 3px; flex: none; color: var(--violet); }
+.night-past { border-bottom: 1px solid var(--line); padding: 10px 0; }
+.night-past:last-child { border-bottom: 0; }
+.night-past summary { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; cursor: pointer; }
+.vote { margin-top: 10px; }
+.score { display: flex; gap: 6px; }
+.score button { width: 44px; height: 44px; border-radius: 14px; border: 1.5px solid var(--line); background: #fff; font-weight: 800; cursor: pointer; }
+.score button.on { background: var(--violet); color: #fff; border-color: var(--violet); }
+@media (max-width: 420px) { .tabbar button span { font-size: 0.68rem; } }

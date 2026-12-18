@@ -13,7 +13,7 @@ export interface Member {
 
 export interface Family { id: string; name: string }
 
-export type AgendaKind = 'impegno' | 'scadenza' | 'verifica' | 'altro'
+export type AgendaKind = 'impegno' | 'scadenza' | 'verifica' | 'altro' | 'materiale' | 'studio'
 
 export interface AgendaItem {
   id: string
@@ -26,6 +26,7 @@ export interface AgendaItem {
   concerns_member_id: string | null
   driver_member_id: string | null
   done: boolean
+  subject: string | null
   created_by: string | null
 }
 
@@ -120,6 +121,53 @@ export const KIND_LABEL: Record<AgendaKind, string> = {
   scadenza: 'Scadenza',
   verifica: 'Verifica',
   altro: 'Altro',
+  materiale: 'Da portare',
+  studio: 'Da studiare',
 }
 
 export const MEMBER_COLORS = ['#ec4899', '#f97316', '#8b5cf6', '#eab308', '#22c55e', '#0ea5e9', '#ef4444', '#14b8a6']
+
+export interface Responsibility {
+  id: string
+  title: string
+  icon: string
+  frequency: 'giornaliera' | 'settimanale'
+  rotation: string[]
+  rotation_start: string
+  active: boolean
+}
+
+export interface ResponsibilityDone {
+  id: string
+  responsibility_id: string
+  period_start: string
+  member_id: string | null
+  done_by: string | null
+  done_at: string
+}
+
+export interface MenuEntry {
+  id: string
+  day: string
+  meal: 'pranzo' | 'cena'
+  dish: string
+  notes: string | null
+  created_by: string | null
+}
+
+export interface MenuLike { entry_id: string; member_id: string }
+
+export interface ThemeNight {
+  id: string
+  night_on: string
+  organizer_member_id: string | null
+  theme: string
+  menu: string
+  budget_cents: number | null
+  playlist: string
+  film: string
+  notes: string
+  created_by: string | null
+}
+
+export interface ThemeVote { night_id: string; member_id: string; stars: number; comment: string | null }

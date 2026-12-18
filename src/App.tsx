@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
-import { Sun, CalendarDays, ShoppingCart, Handshake, Users, Plus, WifiOff } from 'lucide-react'
+import { Sun, CalendarDays, GraduationCap, House, Handshake, Plus, WifiOff } from 'lucide-react'
 import { supabase, configured } from './lib/supabase'
 import { FamilyProvider, useLoadFamily } from './lib/family'
 import { ParentAreaProvider } from './components/ParentArea'
@@ -9,19 +9,21 @@ import { Auth } from './screens/Auth'
 import { Onboarding } from './screens/Onboarding'
 import { Oggi } from './screens/Oggi'
 import { Settimana } from './screens/Settimana'
-import { Spesa } from './screens/Spesa'
+import { Scuola } from './screens/Scuola'
+import { Casa } from './screens/Casa'
 import { Accordi } from './screens/Accordi'
 import { Famiglia } from './screens/Famiglia'
 import type { Prefs } from './screens/Famiglia'
 import { APP_NAME } from './config'
 
-type Tab = 'oggi' | 'settimana' | 'spesa' | 'accordi' | 'famiglia'
+type Tab = 'oggi' | 'settimana' | 'scuola' | 'casa' | 'accordi' | 'famiglia'
+// Famiglia si apre toccando il nome della famiglia in alto.
 const TABS: { id: Tab; label: string; icon: typeof Sun }[] = [
   { id: 'oggi', label: 'Oggi', icon: Sun },
   { id: 'settimana', label: 'Settimana', icon: CalendarDays },
-  { id: 'spesa', label: 'Spesa', icon: ShoppingCart },
+  { id: 'scuola', label: 'Scuola', icon: GraduationCap },
+  { id: 'casa', label: 'Casa', icon: House },
   { id: 'accordi', label: 'Accordi', icon: Handshake },
-  { id: 'famiglia', label: 'Famiglia', icon: Users },
 ]
 
 function readInvite(): string | null {
@@ -111,6 +113,7 @@ function Signed({ userId, inviteCode, prefs, setPrefs }: { userId: string; invit
           <header className="familybar">
             <button className="familybar-btn" onClick={() => setTab('famiglia')} aria-label={`Famiglia ${family.name}: apri`}>
               <span className="familybar-name">{family.name}</span>
+              <span className="familybar-hint">Famiglia ›</span>
               <span className="familybar-people" aria-hidden>
                 {members.map((m) => (
                   <i key={m.id} className="avatar sm" style={{ background: m.color }} title={m.display_name}>{m.display_name.slice(0, 1).toUpperCase()}</i>
@@ -120,9 +123,10 @@ function Signed({ userId, inviteCode, prefs, setPrefs }: { userId: string; invit
             <span className="familybar-me">{me.display_name} · {me.role === 'parent' ? 'genitore' : 'ragazzo/a'}</span>
           </header>
           <main id="main">
-            {tab === 'oggi' && <Oggi />}
+            {tab === 'oggi' && <Oggi go={setTab} />}
             {tab === 'settimana' && <Settimana />}
-            {tab === 'spesa' && <Spesa />}
+            {tab === 'scuola' && <Scuola />}
+            {tab === 'casa' && <Casa />}
             {tab === 'accordi' && <Accordi />}
             {tab === 'famiglia' && <Famiglia prefs={prefs} setPrefs={setPrefs} />}
           </main>
