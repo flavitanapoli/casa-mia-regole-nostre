@@ -260,3 +260,4 @@ a.btn { text-decoration: none; }
 .btn.danger { background: #fee2e2; color: #991b1b; }
 .btn.danger:disabled { opacity: 0.5; cursor: not-allowed; }
 .danger-title { margin-top: 14px; color: #991b1b; font-size: 0.95rem; }
+.link.light { color: #fff; }

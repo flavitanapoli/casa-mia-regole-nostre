@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ShoppingCart, Trash2 } from 'lucide-react'
-import { supabase, errorText } from '../lib/supabase'
+import { errorText } from '../lib/supabase'
+import { write } from '../lib/offline'
 import { useFamily, useLive } from '../lib/family'
 import { DEPARTMENTS } from '../lib/types'
 import type { Department, ShoppingItem } from '../lib/types'
@@ -20,7 +21,7 @@ const GUESS: [RegExp, Department][] = [
 const guess = (s: string): Department => GUESS.find(([re]) => re.test(s))?.[1] ?? 'altro'
 
 export function Spesa({ embedded = false }: { embedded?: boolean }) {
-  const { family, memberById } = useFamily()
+  const { family, memberById, me } = useFamily()
   const list = useLive<ShoppingItem>('shopping_items', family.id, [{ column: 'created_at' }])
   const [name, setName] = useState('')
   const [dept, setDept] = useState<Department | ''>('')
@@ -31,22 +32,27 @@ export function Spesa({ embedded = false }: { embedded?: boolean }) {
     const n = name.trim()
     if (!n) return
     setErr(null)
-    const { error } = await supabase.from('shopping_items').insert({ name: n, department: dept || guess(n) })
-    if (error) setErr(errorText(error))
-    else { setName(''); setDept('') }
+    const department = dept || guess(n)
+    const { error, queued } = await write({ kind: 'insert', table: 'shopping_items', values: { name: n, department } })
+    if (error) { setErr(errorText({ message: error })); return }
+    if (queued) list.setRows((rows) => [...rows, { id: `tmp-${Date.now()}`, name: n, department, checked: false, created_by: me.id }])
+    setName(''); setDept('')
   }
   async function toggle(i: ShoppingItem) {
     list.setRows((rows) => rows.map((r) => (r.id === i.id ? { ...r, checked: !r.checked } : r)))
-    await supabase.from('shopping_items').update({ checked: !i.checked }).eq('id', i.id)
+    if (i.id.startsWith('tmp-')) return
+    await write({ kind: 'update', table: 'shopping_items', values: { checked: !i.checked }, match: { id: i.id } })
   }
   async function clearChecked() {
     const ids = list.rows.filter((r) => r.checked).map((r) => r.id)
     if (ids.length && window.confirm(`Togliere ${ids.length} cose già prese?`)) {
-      await supabase.from('shopping_items').delete().in('id', ids)
+      list.setRows((rows) => rows.filter((r) => !r.checked))
+      for (const id of ids) if (!id.startsWith('tmp-')) await write({ kind: 'delete', table: 'shopping_items', match: { id } })
     }
   }
   async function remove(i: ShoppingItem) {
-    await supabase.from('shopping_items').delete().eq('id', i.id)
+    list.setRows((rows) => rows.filter((r) => r.id !== i.id))
+    if (!i.id.startsWith('tmp-')) await write({ kind: 'delete', table: 'shopping_items', match: { id: i.id } })
   }
 
   const toBuy = list.rows.filter((r) => !r.checked).length

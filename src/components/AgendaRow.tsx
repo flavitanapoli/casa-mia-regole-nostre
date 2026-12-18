@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react'
 import { Trash2 } from 'lucide-react'
+import { write } from '../lib/offline'
 import { supabase } from '../lib/supabase'
 import { useFamily } from '../lib/family'
 import { hhmm } from '../lib/dates'
@@ -13,18 +15,23 @@ export function AgendaRow({ item, showCountdown = false, compact = false }: { it
   const canToggle = isParent || item.concerns_member_id === me.id
   const canDelete = isParent || (item.created_by === me.id && item.concerns_member_id === me.id)
 
+  const [done, setDone] = useState(item.done)
+  useEffect(() => setDone(item.done), [item.done])
   async function toggle() {
-    await supabase.from('agenda_items').update({ done: !item.done }).eq('id', item.id)
+    const next = !done
+    setDone(next)
+    const { error } = await write({ kind: 'update', table: 'agenda_items', values: { done: next }, match: { id: item.id } })
+    if (error) setDone(!next)
   }
   async function remove() {
     if (window.confirm(`Eliminare "${item.title}"?`)) await supabase.from('agenda_items').delete().eq('id', item.id)
   }
 
   return (
-    <div className={`row ${item.done ? 'is-done' : ''}`}>
+    <div className={`row ${done ? 'is-done' : ''}`}>
       <label className="row-main">
-        <input type="checkbox" checked={item.done} disabled={!canToggle} onChange={toggle}
-          aria-label={item.done ? 'Segna come da fare' : 'Segna come fatto'} />
+        <input type="checkbox" checked={done} disabled={!canToggle} onChange={toggle}
+          aria-label={done ? 'Segna come da fare' : 'Segna come fatto'} />
         <span className="row-text">
           <span className="row-title">{item.title}</span>
           {!compact && (

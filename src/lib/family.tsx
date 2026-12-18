@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import type { ReactNode } from 'react'
 import { supabase } from './supabase'
 import type { Family, Member } from './types'
+import { readCache, writeCache } from './offline'
 
 interface FamilyState {
   me: Member
@@ -26,18 +27,27 @@ export function FamilyProvider({ value, children }: { value: FamilyState; childr
 
 /** Carica il proprio profilo membro, la famiglia e gli altri membri. */
 export function useLoadFamily(userId: string) {
-  const [state, setState] = useState<{ me: Member | null; family: Family | null; members: Member[]; loading: boolean }>(
-    { me: null, family: null, members: [], loading: true },
-  )
+  type S = { me: Member | null; family: Family | null; members: Member[]; loading: boolean }
+  const [state, setState] = useState<S>(() => {
+    const c = readCache<Omit<S, 'loading'>>(`family:${userId}`)
+    return c?.me ? { ...c, loading: false } : { me: null, family: null, members: [], loading: true }
+  })
   const load = useCallback(async () => {
-    const { data: members } = await supabase.from('members').select('*').order('created_at')
+    const { data: members, error } = await supabase.from('members').select('*').order('created_at')
+    if (error) {
+      // Senza rete: resto su quello che ho salvato sul telefono
+      setState((s) => ({ ...s, loading: false }))
+      return
+    }
     const me = (members ?? []).find((m) => m.user_id === userId) ?? null
     let family: Family | null = null
     if (me) {
       const { data } = await supabase.from('families').select('id,name').eq('id', me.family_id).single()
       family = data
     }
-    setState({ me, family, members: members ?? [], loading: false })
+    const next = { me, family, members: members ?? [] }
+    if (me && family) writeCache(`family:${userId}`, next)
+    setState({ ...next, loading: false })
   }, [userId])
   useEffect(() => { void load() }, [load])
   return { ...state, reload: load }
@@ -48,8 +58,9 @@ export function useLoadFamily(userId: string) {
  * Le regole RLS nel database decidono cosa arriva: qui non si filtra per sicurezza.
  */
 export function useLive<T>(table: string, familyId: string, order: { column: string; ascending?: boolean }[] = []) {
-  const [rows, setRows] = useState<T[]>([])
-  const [loading, setLoading] = useState(true)
+  const cacheKey = `${familyId}:${table}`
+  const [rows, setRows] = useState<T[]>(() => readCache<T[]>(cacheKey) ?? [])
+  const [loading, setLoading] = useState(() => readCache<T[]>(cacheKey) == null)
   const [error, setError] = useState<string | null>(null)
   const orderKey = JSON.stringify(order)
   const orderRef = useRef(order)
@@ -60,9 +71,9 @@ export function useLive<T>(table: string, familyId: string, order: { column: str
     for (const o of orderRef.current) q = q.order(o.column, { ascending: o.ascending ?? true })
     const { data, error } = await q
     if (error) setError(error.message)
-    else { setRows((data ?? []) as T[]); setError(null) }
+    else { setRows((data ?? []) as T[]); setError(null); writeCache(cacheKey, data ?? []) }
     setLoading(false)
-  }, [table, orderKey]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [table, orderKey, cacheKey]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     void load()

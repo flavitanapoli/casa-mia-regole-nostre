@@ -7,6 +7,7 @@ import { MEMBER_COLORS } from '../lib/types'
 import { Card, Empty, ErrorNote, Segmented } from '../components/ui'
 import { useParentArea } from '../components/ParentArea'
 import { DataCard, SecurityCard } from '../components/Security'
+import { PromemoriaCard } from '../components/Promemoria'
 
 const ACTION_LABEL: Record<string, string> = {
   famiglia_creata: 'ha creato la famiglia',
@@ -74,6 +75,7 @@ export function Famiglia({ prefs, setPrefs }: { prefs: Prefs; setPrefs: (p: Pref
         <label className="check"><input type="checkbox" checked={prefs.bigText} onChange={(e) => setPrefs({ ...prefs, bigText: e.target.checked })} /> Caratteri grandi</label>
         <label className="check"><input type="checkbox" checked={prefs.highContrast} onChange={(e) => setPrefs({ ...prefs, highContrast: e.target.checked })} /> Contrasto alto</label>
       </Card>
+      <PromemoriaCard />
       <SecurityCard />
       <DataCard />
     </div>

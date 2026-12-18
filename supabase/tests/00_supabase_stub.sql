@@ -21,3 +21,9 @@ create function auth.jwt() returns jsonb language sql stable as
 $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
 grant execute on function auth.jwt() to anon, authenticated;
 create table auth.mfa_factors (id uuid primary key default gen_random_uuid(), user_id uuid not null, factor_type text, status text);
+-- Fase 5: un Vault finto (in Supabase i segreti sono cifrati).
+create schema vault;
+create table vault.secrets (id uuid primary key default gen_random_uuid(), name text unique, secret text);
+create view vault.decrypted_secrets as select id, name, secret as decrypted_secret from vault.secrets;
+create function vault.create_secret(p_secret text, p_name text) returns uuid language sql as
+$$ insert into vault.secrets (name, secret) values (p_name, p_secret) returning id $$;

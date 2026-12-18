@@ -18,6 +18,7 @@ import { Famiglia } from './screens/Famiglia'
 import type { Prefs } from './screens/Famiglia'
 import { APP_NAME } from './config'
 import { MfaChallenge } from './components/Security'
+import { clearLocalData, flush, usePendingCount } from './lib/offline'
 
 export type Tab = 'oggi' | 'settimana' | 'scuola' | 'casa' | 'soldi' | 'accordi' | 'famiglia'
 // Famiglia si apre toccando il nome della famiglia in alto.
@@ -65,6 +66,15 @@ export default function App() {
   const inviteCode = useMemo(readInvite, [])
   const [prefs, setPrefs] = usePrefs()
   const online = useOnline()
+  const pending = usePendingCount()
+  const [syncNote, setSyncNote] = useState<string | null>(null)
+  // Appena torna la rete, mando le modifiche fatte offline.
+  useEffect(() => {
+    if (!online || !session) return
+    void flush().then((rejected) => {
+      if (rejected) setSyncNote(`${rejected} ${rejected === 1 ? 'modifica fatta' : 'modifiche fatte'} senza rete non ${rejected === 1 ? 'è stata salvata' : 'sono state salvate'} (forse qualcun altro aveva già cambiato quella cosa).`)
+    })
+  }, [online, session])
 
   useEffect(() => {
     if (!configured) return
@@ -82,7 +92,7 @@ export default function App() {
       if (event === 'PASSWORD_RECOVERY') setRecovering(true)
       if (event === 'SIGNED_IN' && !hadSession) void checkMfa()
       if (event === 'MFA_CHALLENGE_VERIFIED') setNeedMfa(false)
-      if (event === 'SIGNED_OUT') setNeedMfa(false)
+      if (event === 'SIGNED_OUT') { setNeedMfa(false); clearLocalData() }
       hadSession = Boolean(s)
       setSession(s)
     })
@@ -96,7 +106,8 @@ export default function App() {
 
   return (
     <>
-      {!online && <div className="offline" role="status"><WifiOff size={16} /> Sei offline: le modifiche non vengono salvate finché non torna la connessione.</div>}
+      {!online && <div className="offline" role="status"><WifiOff size={16} /> Sei senza rete: vedi l'ultima versione salvata. {pending > 0 ? `${pending} ${pending === 1 ? 'modifica partirà' : 'modifiche partiranno'} appena torna la connessione.` : 'Puoi spuntare e aggiungere alla spesa: si salva appena torna la connessione.'}</div>}
+      {syncNote && <div className="offline" role="status">{syncNote} <button className="link light" onClick={() => setSyncNote(null)}>Ok</button></div>}
       {recovering ? <Auth initialMode="newpass" />
         : !session ? <Auth inviteCode={inviteCode} />
         : needMfa ? <MfaChallenge onDone={() => setNeedMfa(false)} />

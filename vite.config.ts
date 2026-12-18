@@ -26,6 +26,7 @@ export default defineConfig({
       },
       workbox: {
         navigateFallback: '/index.html',
+        importScripts: ['push-sw.js'],
         // I dati di famiglia NON vengono messi in cache dal service worker: solo l'app.
         runtimeCaching: [],
       },

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Check, Pencil, Plus, Undo2 } from 'lucide-react'
 import { supabase, errorText } from '../../lib/supabase'
+import { write } from '../../lib/offline'
 import { useFamily, useLive } from '../../lib/family'
 import { addDays, iso, parseDay, shortDate, today } from '../../lib/dates'
 import { assignee, periodStart } from '../../lib/rotation'
@@ -37,7 +38,8 @@ export function Responsabilita() {
       ) : (
         <div className="grid">
           {active.map((r) => (
-            <RespCard key={r.id} r={r} done={done.rows.filter((d) => d.responsibility_id === r.id)} onEdit={() => setEditing(r)} />
+            <RespCard key={r.id} r={r} done={done.rows.filter((d) => d.responsibility_id === r.id)} onEdit={() => setEditing(r)}
+              onQueued={(d) => done.setRows((rows) => [d, ...rows])} />
           ))}
         </div>
       )}
@@ -59,7 +61,7 @@ export function Responsabilita() {
   )
 }
 
-function RespCard({ r, done, onEdit }: { r: Responsibility; done: ResponsibilityDone[]; onEdit: () => void }) {
+function RespCard({ r, done, onEdit, onQueued }: { r: Responsibility; done: ResponsibilityDone[]; onEdit: () => void; onQueued: (d: ResponsibilityDone) => void }) {
   const { me, isParent, memberById } = useFamily()
   const [err, setErr] = useState<string | null>(null)
   const t = today()
@@ -75,11 +77,12 @@ function RespCard({ r, done, onEdit }: { r: Responsibility; done: Responsibility
 
   async function mark() {
     setErr(null)
-    const { error } = await supabase.from('responsibility_done').insert({ responsibility_id: r.id, period_start: period })
-    if (error) setErr(errorText(error))
+    const { error, queued } = await write({ kind: 'insert', table: 'responsibility_done', values: { responsibility_id: r.id, period_start: period } })
+    if (error) setErr(errorText({ message: error }))
+    else if (queued) onQueued({ id: `tmp-${Date.now()}`, responsibility_id: r.id, period_start: period, member_id: turn?.id ?? null, done_by: me.id, done_at: new Date().toISOString() })
   }
   async function undo() {
-    if (current) await supabase.from('responsibility_done').delete().eq('id', current.id)
+    if (current && !current.id.startsWith('tmp-')) await supabase.from('responsibility_done').delete().eq('id', current.id)
   }
 
   return (
