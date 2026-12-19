@@ -42,7 +42,11 @@ export function Accordi() {
       )}
 
       {agreements.loading ? <Empty>Carico…</Empty> : active.length === 0 ? (
-        <Empty>{isParent ? 'Ancora nessun accordo. Scrivetene uno insieme, a voce, poi salvatelo qui.' : 'Ancora nessun accordo.'}</Empty>
+        <div className="empty-art">
+          <img src="/illustrazioni/bacheca.webp" alt="" width={720} height={449} />
+          <p>{isParent ? 'Ancora nessun accordo. Parlatene insieme, a voce, poi salvatelo qui: si parte anche da un esempio.' : 'Ancora nessun accordo. Se hai un\u2019idea, premi «Proponi un accordo» qui sopra.'}</p>
+          {isParent && <button className="btn primary" onClick={() => edit('new')}><Plus size={18} /> Scrivi il primo accordo</button>}
+        </div>
       ) : (
         <div className="grid">
           {active.map((a) => (
