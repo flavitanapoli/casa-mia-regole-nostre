@@ -20,16 +20,17 @@ import type { Prefs } from './screens/Famiglia'
 import { APP_NAME } from './config'
 import { MfaChallenge } from './components/Security'
 import { clearLocalData, flush, usePendingCount } from './lib/offline'
+import { tr } from './lib/i18n'
 
 export type Tab = 'oggi' | 'settimana' | 'scuola' | 'casa' | 'soldi' | 'accordi' | 'famiglia'
 // Famiglia si apre toccando il nome della famiglia in alto.
 const TABS: { id: Tab; label: string; icon: typeof Sun }[] = [
-  { id: 'oggi', label: 'Oggi', icon: Sun },
-  { id: 'settimana', label: 'Settimana', icon: CalendarDays },
-  { id: 'scuola', label: 'Scuola', icon: GraduationCap },
-  { id: 'casa', label: 'Casa', icon: House },
-  { id: 'soldi', label: 'Soldi', icon: Wallet },
-  { id: 'accordi', label: 'Regole', icon: ScrollText },
+  { id: 'oggi', label: tr('Oggi'), icon: Sun },
+  { id: 'settimana', label: tr('Settimana'), icon: CalendarDays },
+  { id: 'scuola', label: tr('Scuola'), icon: GraduationCap },
+  { id: 'casa', label: tr('Casa'), icon: House },
+  { id: 'soldi', label: tr('Soldi'), icon: Wallet },
+  { id: 'accordi', label: tr('Regole'), icon: ScrollText },
 ]
 
 const CASA_SECTIONS: SectionId[] = ['turni', 'menu', 'spesa', 'serata']
@@ -85,7 +86,7 @@ export default function App() {
   useEffect(() => {
     if (!online || !session) return
     void flush().then((rejected) => {
-      if (rejected) setSyncNote(`${rejected} ${rejected === 1 ? 'modifica fatta' : 'modifiche fatte'} senza rete non ${rejected === 1 ? 'è stata salvata' : 'sono state salvate'} (forse qualcun altro aveva già cambiato quella cosa).`)
+      if (rejected) setSyncNote(rejected === 1 ? tr('1 modifica fatta senza rete non è stata salvata (forse qualcun altro aveva già cambiato quella cosa).') : tr('{0} modifiche fatte senza rete non sono state salvate (forse qualcun altro aveva già cambiato quella cosa).', rejected))
     })
   }, [online, session])
 
@@ -113,14 +114,14 @@ export default function App() {
   }, [])
 
   if (!configured) {
-    return <div className="auth"><div className="card"><h2>{APP_NAME}</h2><p>Manca la configurazione di Supabase: copia <code>.env.example</code> in <code>.env.local</code> e inserisci URL e chiave pubblica.</p></div></div>
+    return <div className="auth"><div className="card"><h2>{APP_NAME}</h2><p>{tr('Manca la configurazione di Supabase: copia')}{' '}<code>.env.example</code> {tr('in')}{' '}<code>.env.local</code> {tr('e inserisci URL e chiave pubblica.')}</p></div></div>
   }
-  if (session === undefined) return <div className="splash" aria-busy="true">Carico…</div>
+  if (session === undefined) return <div className="splash" aria-busy="true">{tr('Carico…')}</div>
 
   return (
     <>
-      {!online && <div className="offline" role="status"><WifiOff size={16} /> Sei senza rete: vedi l'ultima versione salvata. {pending > 0 ? `${pending} ${pending === 1 ? 'modifica partirà' : 'modifiche partiranno'} appena torna la connessione.` : 'Puoi spuntare e aggiungere alla spesa: si salva appena torna la connessione.'}</div>}
-      {syncNote && <div className="offline" role="status">{syncNote} <button className="link light" onClick={() => setSyncNote(null)}>Ok</button></div>}
+      {!online && <div className="offline" role="status"><WifiOff size={16} /> {tr('Sei senza rete: vedi l\'ultima versione salvata.')}{' '}{pending > 0 ? (pending === 1 ? tr('1 modifica partirà appena torna la connessione.') : tr('{0} modifiche partiranno appena torna la connessione.', pending)) : tr('Puoi spuntare e aggiungere alla spesa: si salva appena torna la connessione.')}</div>}
+      {syncNote && <div className="offline" role="status">{syncNote} <button className="link light" onClick={() => setSyncNote(null)}>{tr('Ok')}</button></div>}
       {recovering ? <Auth initialMode="newpass" />
         : !session ? <Auth inviteCode={inviteCode} />
         : needMfa ? <MfaChallenge onDone={() => setNeedMfa(false)} />
@@ -150,7 +151,7 @@ function Signed({ userId, inviteCode, prefs, setPrefs }: { userId: string; invit
     return () => { void supabase.removeChannel(ch) }
   }, [family, reload])
 
-  if (loading) return <div className="splash" aria-busy="true">Carico…</div>
+  if (loading) return <div className="splash" aria-busy="true">{tr('Carico…')}</div>
   if (!me || !family) return <Onboarding inviteCode={inviteCode} onDone={reload} onLogout={() => supabase.auth.signOut()} />
 
   const value = { me, family, members, isParent: me.role === 'parent', memberById, reload }
@@ -163,10 +164,10 @@ function Signed({ userId, inviteCode, prefs, setPrefs }: { userId: string; invit
       <ParentAreaProvider>
         <div className="app">
           <header className="familybar">
-            <button className="familybar-btn" onClick={() => go('famiglia')} aria-label={`Famiglia ${family.name}: apri`}>
+            <button className="familybar-btn" onClick={() => go('famiglia')} aria-label={tr('Famiglia {0}: apri', family.name)}>
               <span className="familybar-title">
                 <span className="familybar-name">{family.name}</span>
-                <span className="familybar-hint">Famiglia e impostazioni ›</span>
+                <span className="familybar-hint">{tr('Famiglia e impostazioni ›')}</span>
               </span>
               <span className="familybar-people" aria-hidden>
                 {members.map((m) => (
@@ -174,7 +175,7 @@ function Signed({ userId, inviteCode, prefs, setPrefs }: { userId: string; invit
                 ))}
               </span>
             </button>
-            <span className="familybar-me">{me.display_name} · {me.role === 'parent' ? 'genitore' : 'ragazzo/a'}</span>
+            <span className="familybar-me">{me.display_name} · {me.role === 'parent' ? tr('genitore') : tr('ragazzo/a')}</span>
           </header>
           <main id="main">
             {current === 'oggi' && <Oggi go={go} />}
@@ -186,9 +187,9 @@ function Signed({ userId, inviteCode, prefs, setPrefs }: { userId: string; invit
             {current === 'famiglia' && <Famiglia prefs={prefs} setPrefs={setPrefs} />}
           </main>
           {(current === 'oggi' || current === 'settimana') && (
-            <button className="fab" onClick={() => setAdding(true)} aria-label="Aggiungi"><Plus size={26} /><span>Aggiungi</span></button>
+            <button className="fab" onClick={() => setAdding(true)} aria-label={tr('Aggiungi')}><Plus size={26} /><span>{tr('Aggiungi')}</span></button>
           )}
-          <nav className="tabbar" aria-label="Sezioni">
+          <nav className="tabbar" aria-label={tr('Sezioni')}>
             {tabs.map(({ id, label, icon: Icon }) => (
               <button key={id} className={current === id ? 'on' : ''} aria-current={current === id ? 'page' : undefined} onClick={() => go(id)}>
                 <Icon size={22} aria-hidden /><span>{label}</span>

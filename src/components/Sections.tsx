@@ -5,6 +5,7 @@ import { supabase, errorText } from '../lib/supabase'
 import { useFamily } from '../lib/family'
 import { SECTIONS, DEFAULT_SECTIONS, type SectionId } from '../lib/sections'
 import { Card, ErrorNote } from './ui'
+import { tr } from '../lib/i18n'
 
 export const SECTION_ICON: Record<SectionId, ReactNode> = {
   scuola: <GraduationCap size={22} />, spesa: <ShoppingCart size={22} />, turni: <Repeat size={22} />,
@@ -27,8 +28,8 @@ export function SectionsCard({ onSaved }: { onSaved: () => void }) {
   }
 
   return (
-    <Card title="Cosa usa la vostra famiglia" icon={<LayoutGrid size={20} />}>
-      <p className="muted">Accendete solo quello che vi serve: il resto sparisce dall'app per tutti. Potete cambiare idea quando volete, niente va perso.</p>
+    <Card title={tr('Cosa usa la vostra famiglia')} icon={<LayoutGrid size={20} />}>
+      <p className="muted">{tr('Accendete solo quello che vi serve: il resto sparisce dall\'app per tutti. Potete cambiare idea quando volete, niente va perso.')}</p>
       <div className="switches">
         {SECTIONS.filter((s) => !s.under || on.includes(s.under)).map((s) => (
           <label key={s.id} className={`switch-row ${on.includes(s.id) ? 'is-on' : ''} ${s.under ? 'sub' : ''}`}>
@@ -41,8 +42,8 @@ export function SectionsCard({ onSaved }: { onSaved: () => void }) {
           </label>
         ))}
       </div>
-      {!isParent && <p className="muted small">Le sezioni le scelgono i genitori.</p>}
-      {saved && <p className="muted small">Salvato.</p>}
+      {!isParent && <p className="muted small">{tr('Le sezioni le scelgono i genitori.')}</p>}
+      {saved && <p className="muted small">{tr('Salvato.')}</p>}
       <ErrorNote text={err} />
     </Card>
   )

@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { supabase, errorText } from '../lib/supabase'
 import { useFamily } from '../lib/family'
-import { today } from '../lib/dates'
+import { today, exampleAmount } from '../lib/dates'
 import type { AgendaKind } from '../lib/types'
 import { useSections } from '../lib/sections'
 import { ErrorNote, Segmented, Sheet } from './ui'
+import { tr } from '../lib/i18n'
 
 type What = AgendaKind | 'firma' | 'pagamento'
 
@@ -25,10 +26,10 @@ export function AddSheet({ onClose, defaultDay }: { onClose: () => void; default
 
   const paper = what === 'firma' || what === 'pagamento'
   const kinds: { id: What; label: string }[] = [
-    { id: 'impegno', label: 'Impegno' },
-    ...(has('scuola') ? [{ id: 'verifica' as What, label: 'Verifica' }] : []),
-    { id: 'scadenza', label: 'Scadenza' },
-    ...(isParent ? [{ id: 'firma' as What, label: 'Da firmare' }, { id: 'pagamento' as What, label: 'Da pagare' }] : []),
+    { id: 'impegno', label: tr('Impegno') },
+    ...(has('scuola') ? [{ id: 'verifica' as What, label: tr('Verifica') }] : []),
+    { id: 'scadenza', label: tr('Scadenza') },
+    ...(isParent ? [{ id: 'firma' as What, label: tr('Da firmare') }, { id: 'pagamento' as What, label: tr('Da pagare') }] : []),
   ]
 
   async function submit(e: React.FormEvent) {
@@ -38,7 +39,7 @@ export function AddSheet({ onClose, defaultDay }: { onClose: () => void; default
     try {
       if (paper) {
         const cents = amount ? Math.round(Number(amount.replace(',', '.')) * 100) : null
-        if (cents != null && (Number.isNaN(cents) || cents < 0)) throw new Error('Importo non valido.')
+        if (cents != null && (Number.isNaN(cents) || cents < 0)) throw new Error(tr('Importo non valido.'))
         const { error } = await supabase.from('paperwork').insert({
           title, kind: what, amount_cents: what === 'pagamento' ? cents : null,
           due_on: day || null, concerns_member_id: concerns || null,
@@ -62,53 +63,53 @@ export function AddSheet({ onClose, defaultDay }: { onClose: () => void; default
   const parents = members.filter((m) => m.role === 'parent')
 
   return (
-    <Sheet title="Aggiungi" onClose={onClose}>
+    <Sheet title={tr('Aggiungi')} onClose={onClose}>
       <form className="form" onSubmit={submit}>
-        <Segmented label="Tipo" value={what} onChange={setWhat} options={kinds} wrap />
-        <label>Cosa
+        <Segmented label={tr('Tipo')} value={what} onChange={setWhat} options={kinds} wrap />
+        <label>{tr('Cosa')}
           <input required maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)}
-            placeholder={paper ? 'Es. Autorizzazione gita' : 'Es. Verifica di storia'} />
+            placeholder={paper ? tr('Es. Autorizzazione gita') : tr('Es. Verifica di storia')} />
         </label>
         <div className="row2">
-          <label>{paper ? 'Entro il' : 'Giorno'}
+          <label>{paper ? tr('Entro il') : tr('Giorno')}
             <input type="date" required={!paper} value={day} onChange={(e) => setDay(e.target.value)} />
           </label>
           {!paper && (
-            <label>Ora (facoltativa)
+            <label>{tr('Ora (facoltativa)')}
               <input type="time" value={time} onChange={(e) => setTime(e.target.value)} />
             </label>
           )}
           {what === 'pagamento' && (
-            <label>Importo €
-              <input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="48,00" />
+            <label>{tr('Importo €')}
+              <input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder={exampleAmount(48)} />
             </label>
           )}
         </div>
         {isParent ? (
-          <label>Chi riguarda
+          <label>{tr('Chi riguarda')}
             <select value={concerns} onChange={(e) => setConcerns(e.target.value)}>
-              <option value="">Tutta la famiglia</option>
+              <option value="">{tr('Tutta la famiglia')}</option>
               {members.map((m) => <option key={m.id} value={m.id}>{m.display_name}</option>)}
             </select>
           </label>
         ) : (
-          <p className="muted small">Lo vedi tu e i tuoi genitori. Per cose di tutta la famiglia chiedi a un genitore.</p>
+          <p className="muted small">{tr('Lo vedi tu e i tuoi genitori. Per cose di tutta la famiglia chiedi a un genitore.')}</p>
         )}
         {!paper && isParent && (
-          <label>Chi accompagna (facoltativo)
+          <label>{tr('Chi accompagna (facoltativo)')}
             <select value={driver} onChange={(e) => setDriver(e.target.value)}>
-              <option value="">Nessuno / da solo</option>
+              <option value="">{tr('Nessuno / da solo')}</option>
               {parents.map((m) => <option key={m.id} value={m.id}>{m.display_name}</option>)}
             </select>
           </label>
         )}
         {!paper && (
-          <label>Note (facoltative)
+          <label>{tr('Note (facoltative)')}
             <textarea maxLength={500} rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} />
           </label>
         )}
         <ErrorNote text={err} />
-        <button className="btn primary" disabled={busy}>{busy ? 'Salvo…' : 'Aggiungi'}</button>
+        <button className="btn primary" disabled={busy}>{busy ? tr('Salvo…') : tr('Aggiungi')}</button>
       </form>
     </Sheet>
   )

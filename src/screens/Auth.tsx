@@ -1,13 +1,15 @@
+import { LangSwitch } from '../components/LangSwitch'
 import { useState } from 'react'
 import { supabase, errorText } from '../lib/supabase'
 import { ErrorNote } from '../components/ui'
 import { APP_NAME, APP_SUBTITLE, APP_TAGLINE, APP_PROMISE } from '../config'
+import { tr } from '../lib/i18n'
 
 type Mode = 'login' | 'signup' | 'reset' | 'newpass'
 
 export function passwordProblem(p: string): string | null {
-  if (p.length < 10) return 'Almeno 10 caratteri.'
-  if (!/[a-z]/i.test(p) || !/\d/.test(p)) return 'Usa lettere e almeno un numero.'
+  if (p.length < 10) return tr('Almeno 10 caratteri.')
+  if (!/[a-z]/i.test(p) || !/\d/.test(p)) return tr('Usa lettere e almeno un numero.')
   return null
 }
 
@@ -36,15 +38,15 @@ export function Auth({ initialMode = 'login', inviteCode }: { initialMode?: Mode
         const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: redirect } })
         if (error) throw error
         // Con la conferma email spenta (periodo di prova) si entra subito: niente messaggio.
-        if (!data.session) setInfo('Ti abbiamo mandato una email: apri il link per confermare l\u2019account, poi torna qui.')
+        if (!data.session) setInfo(tr('Ti abbiamo mandato una email: apri il link per confermare l’account, poi torna qui.'))
       } else if (mode === 'reset') {
         const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + '/' })
         if (error) throw error
-        setInfo('Se l\u2019email è registrata, riceverai un link per scegliere una nuova password.')
+        setInfo(tr('Se l’email è registrata, riceverai un link per scegliere una nuova password.'))
       } else {
         const { error } = await supabase.auth.updateUser({ password })
         if (error) throw error
-        setInfo('Password aggiornata.')
+        setInfo(tr('Password aggiornata.'))
         window.location.replace('/')
       }
     } catch (e) {
@@ -55,11 +57,12 @@ export function Auth({ initialMode = 'login', inviteCode }: { initialMode?: Mode
   }
 
   const titles: Record<Mode, string> = {
-    login: 'Accedi', signup: 'Crea il tuo account', reset: 'Password dimenticata', newpass: 'Nuova password',
+    login: tr('Accedi'), signup: tr('Crea il tuo account'), reset: tr('Password dimenticata'), newpass: tr('Nuova password'),
   }
 
   return (
     <div className="auth">
+      <LangSwitch />
       <div className="brand">
         <img src="/icon.svg" alt="" width={56} height={56} />
         <h1>{APP_NAME}</h1>
@@ -71,33 +74,33 @@ export function Auth({ initialMode = 'login', inviteCode }: { initialMode?: Mode
       <form className="card form" onSubmit={submit}>
         <h2>{titles[mode]}</h2>
         {inviteCode && mode === 'signup' && (
-          <p className="muted">Sei stato invitato in una famiglia. Crea il tuo account personale con email e password: poi entri direttamente nella famiglia.</p>
+          <p className="muted">{tr('Sei stato invitato in una famiglia. Crea il tuo account personale con email e password: poi entri direttamente nella famiglia.')}</p>
         )}
         {mode !== 'newpass' && (
-          <label>Email
+          <label>{tr('Email')}
             <input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
           </label>
         )}
         {mode !== 'reset' && (
-          <label>Password
+          <label>{tr('Password')}
             <input type="password" required minLength={mode === 'login' ? 1 : 10}
               autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
               value={password} onChange={(e) => setPassword(e.target.value)} />
-            {(mode === 'signup' || mode === 'newpass') && <small className="muted">Almeno 10 caratteri, con lettere e numeri. Solo tua: non usare quella di un altro familiare.</small>}
+            {(mode === 'signup' || mode === 'newpass') && <small className="muted">{tr('Almeno 10 caratteri, con lettere e numeri. Solo tua: non usare quella di un altro familiare.')}</small>}
           </label>
         )}
         <ErrorNote text={err} />
         {info && <p className="info" role="status">{info}</p>}
-        <button className="btn primary" disabled={busy}>{busy ? 'Un attimo…' : titles[mode]}</button>
+        <button className="btn primary" disabled={busy}>{busy ? tr('Un attimo…') : titles[mode]}</button>
         <div className="auth-links">
-          {mode !== 'login' && mode !== 'newpass' && <button type="button" className="link" onClick={() => setMode('login')}>Ho già un account</button>}
-          {mode === 'login' && <button type="button" className="link" onClick={() => setMode('signup')}>Crea un account</button>}
+          {mode !== 'login' && mode !== 'newpass' && <button type="button" className="link" onClick={() => setMode('login')}>{tr('Ho già un account')}</button>}
+          {mode === 'login' && <button type="button" className="link" onClick={() => setMode('signup')}>{tr('Crea un account')}</button>}
           {/* Periodo di prova senza servizio email proprio: il recupero via email non arriva ai tester.
               Quando ci sarà l'SMTP, rimettere: <button className="link" onClick={() => setMode('reset')}>Password dimenticata?</button> */}
-          {mode === 'login' && <p className="muted small">Hai dimenticato la password? Scrivi a Flavia.</p>}
+          {mode === 'login' && <p className="muted small">{tr('Hai dimenticato la password? Scrivi a Flavia.')}</p>}
         </div>
       </form>
-      <p className="privacy-note">Niente pubblicità, niente vendita di dati, niente posizione. I dati della tua famiglia li vede solo la tua famiglia.</p>
+      <p className="privacy-note">{tr('Niente pubblicità, niente vendita di dati, niente posizione. I dati della tua famiglia li vede solo la tua famiglia.')}</p>
     </div>
   )
 }

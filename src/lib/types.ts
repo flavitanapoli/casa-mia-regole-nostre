@@ -1,3 +1,4 @@
+import { tr } from './i18n'
 export type Role = 'parent' | 'teen'
 
 export interface Member {
@@ -9,9 +10,10 @@ export interface Member {
   birth_year: number | null
   color: string
   is_admin: boolean
+  language?: 'it' | 'es'
 }
 
-export interface Family { id: string; name: string; sections?: string[] }
+export interface Family { id: string; name: string; sections?: string[]; country?: 'IT' | 'AR'; currency?: 'EUR' | 'ARS'; timezone?: string }
 
 export type AgendaKind = 'impegno' | 'scadenza' | 'verifica' | 'altro' | 'materiale' | 'studio'
 
@@ -105,24 +107,24 @@ export interface AuditEntry {
 }
 
 export const DEPARTMENTS: { id: Department; label: string }[] = [
-  { id: 'frutta_verdura', label: 'Frutta e verdura' },
-  { id: 'carne_pesce', label: 'Carne e pesce' },
-  { id: 'latte_uova', label: 'Latte, uova, formaggi' },
-  { id: 'pane_dispensa', label: 'Pane e dispensa' },
-  { id: 'surgelati', label: 'Surgelati' },
-  { id: 'bevande', label: 'Bevande' },
-  { id: 'casa_pulizia', label: 'Casa e pulizia' },
-  { id: 'igiene', label: 'Igiene personale' },
-  { id: 'altro', label: 'Altro' },
+  { id: 'frutta_verdura', label: tr('Frutta e verdura') },
+  { id: 'carne_pesce', label: tr('Carne e pesce') },
+  { id: 'latte_uova', label: tr('Latte, uova, formaggi') },
+  { id: 'pane_dispensa', label: tr('Pane e dispensa') },
+  { id: 'surgelati', label: tr('Surgelati') },
+  { id: 'bevande', label: tr('Bevande') },
+  { id: 'casa_pulizia', label: tr('Casa e pulizia') },
+  { id: 'igiene', label: tr('Igiene personale') },
+  { id: 'altro', label: tr('Altro') },
 ]
 
 export const KIND_LABEL: Record<AgendaKind, string> = {
-  impegno: 'Impegno',
-  scadenza: 'Scadenza',
-  verifica: 'Verifica',
-  altro: 'Altro',
-  materiale: 'Da portare',
-  studio: 'Da studiare',
+  impegno: tr('Impegno'),
+  scadenza: tr('Scadenza'),
+  verifica: tr('Verifica'),
+  altro: tr('Altro'),
+  materiale: tr('Da portare'),
+  studio: tr('Da studiare'),
 }
 
 export const MEMBER_COLORS = ['#ec4899', '#f97316', '#8b5cf6', '#eab308', '#22c55e', '#0ea5e9', '#ef4444', '#14b8a6']

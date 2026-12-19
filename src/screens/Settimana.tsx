@@ -7,6 +7,7 @@ import { Segmented } from '../components/ui'
 import { AgendaRow } from '../components/AgendaRow'
 import { useSections } from '../lib/sections'
 import { AddSheet } from '../components/AddSheet'
+import { tr } from '../lib/i18n'
 
 export function Settimana() {
   const { family, memberById } = useFamily()
@@ -52,14 +53,14 @@ export function Settimana() {
   return (
     <div className="screen">
       <div className="toolbar">
-        <Segmented label="Vista" value={view} onChange={(v) => { setView(v); setSelected(null) }}
-          options={[{ id: 'week', label: 'Settimana' }, { id: 'month', label: 'Mese' }]} />
+        <Segmented label={tr('Vista')} value={view} onChange={(v) => { setView(v); setSelected(null) }}
+          options={[{ id: 'week', label: tr('Settimana') }, { id: 'month', label: tr('Mese') }]} />
         <div className="nav-period">
-          <button className="icon-btn" onClick={() => shift(-1)} aria-label="Precedente"><ChevronLeft /></button>
+          <button className="icon-btn" onClick={() => shift(-1)} aria-label={tr('Precedente')}><ChevronLeft /></button>
           <span className="period">{label}</span>
-          <button className="icon-btn" onClick={() => shift(1)} aria-label="Successiva"><ChevronRight /></button>
+          <button className="icon-btn" onClick={() => shift(1)} aria-label={tr('Successiva')}><ChevronRight /></button>
         </div>
-        <button className="btn small ghost" onClick={() => { setAnchor(new Date()); setSelected(null) }}>Oggi</button>
+        <button className="btn small ghost" onClick={() => { setAnchor(new Date()); setSelected(null) }}>{tr('Oggi')}</button>
       </div>
 
       {view === 'week' ? (
@@ -72,13 +73,13 @@ export function Settimana() {
               <section key={key} className={`day ${key === t ? 'is-today' : ''}`} style={{ background: dayColor(d) }}>
                 <header>
                   <h3><span className="dname">{weekdayName(d)}</span> {d.getDate()}</h3>
-                  {key === t && <span className="pill pill-urgent">oggi</span>}
-                  <button className="icon-btn subtle" onClick={() => setAddDay(key)} aria-label={`Aggiungi a ${weekdayName(d)} ${d.getDate()}`}><Plus size={18} /></button>
+                  {key === t && <span className="pill pill-urgent">{tr('oggi')}</span>}
+                  <button className="icon-btn subtle" onClick={() => setAddDay(key)} aria-label={tr('Aggiungi a {0} {1}', weekdayName(d), d.getDate())}><Plus size={18} /></button>
                 </header>
-                {items.length === 0 && papers.length === 0 && <p className="muted small">Libero</p>}
+                {items.length === 0 && papers.length === 0 && <p className="muted small">{tr('Libero')}</p>}
                 {items.map((i) => <AgendaRow key={i.id} item={i} compact />)}
                 {papers.map((p) => (
-                  <div key={p.id} className="row"><span className="row-title">{p.kind === 'firma' ? 'Firmare' : 'Pagare'}: {p.title}</span>
+                  <div key={p.id} className="row"><span className="row-title">{p.kind === 'firma' ? tr('Firmare') : tr('Pagare')}: {p.title}</span>
                     <span className="row-side">{memberById(p.concerns_member_id)?.display_name ?? ''}</span></div>
                 ))}
               </section>
@@ -96,7 +97,7 @@ export function Settimana() {
               return (
                 <button key={key} role="gridcell" className={`mday ${out ? 'out' : ''} ${key === t ? 'is-today' : ''} ${selected === key ? 'sel' : ''}`}
                   style={{ background: out ? undefined : dayColor(d) }} onClick={() => setSelected(key)}
-                  aria-label={`${d.getDate()} ${monthName(d.getMonth())}: ${n === 0 ? 'niente' : n === 1 ? '1 cosa' : `${n} cose`}`}>
+                  aria-label={`${d.getDate()} ${monthName(d.getMonth())}: ${n === 0 ? tr('niente') : n === 1 ? tr('1 cosa') : tr('{0} cose', n)}`}>
                   <span>{d.getDate()}</span>
                   {n > 0 && <span className="count">{n}</span>}
                 </button>
@@ -107,11 +108,11 @@ export function Settimana() {
             <section className="card">
               <header className="card-head">
                 <h2>{weekdayName(parseDay(selected))} {parseDay(selected).getDate()} {monthName(parseDay(selected).getMonth())}</h2>
-                <button className="btn small" onClick={() => setAddDay(selected)}><Plus size={16} /> Aggiungi</button>
+                <button className="btn small" onClick={() => setAddDay(selected)}><Plus size={16} /> {tr('Aggiungi')}</button>
               </header>
               {(byDay.get(selected) ?? []).map((i) => <AgendaRow key={i.id} item={i} />)}
-              {(paperByDay.get(selected) ?? []).map((p) => <p key={p.id} className="row">{p.kind === 'firma' ? 'Firmare' : 'Pagare'}: {p.title}</p>)}
-              {!(byDay.get(selected)?.length || paperByDay.get(selected)?.length) && <p className="empty">Giorno libero.</p>}
+              {(paperByDay.get(selected) ?? []).map((p) => <p key={p.id} className="row">{p.kind === 'firma' ? tr('Firmare') : tr('Pagare')}: {p.title}</p>)}
+              {!(byDay.get(selected)?.length || paperByDay.get(selected)?.length) && <p className="empty">{tr('Giorno libero.')}</p>}
             </section>
           )}
         </>

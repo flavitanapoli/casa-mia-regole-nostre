@@ -1,4 +1,5 @@
 import { useFamily } from './family'
+import { tr } from './i18n'
 
 /**
  * Sezioni che ogni famiglia può accendere o spegnere. Oggi, Settimana, firme e pagamenti restano sempre.
@@ -8,15 +9,15 @@ import { useFamily } from './family'
 export type SectionId = 'scuola' | 'spesa' | 'turni' | 'riordino' | 'menu' | 'serata' | 'soldi' | 'lavoretti' | 'regole' | 'parliamone'
 
 export const SECTIONS: { id: SectionId; title: string; text: string; under?: SectionId }[] = [
-  { id: 'spesa', title: 'Lista della spesa', text: 'Chiunque aggiunge, chi va al supermercato spunta.' },
-  { id: 'turni', title: 'Turni di casa', text: 'Lavastoviglie, spazzatura… il turno gira da solo.' },
-  { id: 'soldi', title: 'Soldi', text: 'Paghetta, risparmi e rimborsi.' },
-  { id: 'lavoretti', title: 'Lavoretti pagati', text: 'Lavori extra, oltre ai turni, pagati a cifra decisa prima.', under: 'soldi' },
-  { id: 'regole', title: 'Regole della casa', text: 'Un posto dove scriverle. Se ne parla a voce.' },
-  { id: 'serata', title: 'Serata a tema', text: 'La domenica sera, organizzata a turno dai ragazzi.' },
-  { id: 'menu', title: 'Menu della settimana', text: 'Per chi ama decidere prima cosa si mangia.' },
-  { id: 'scuola', title: 'Scuola', text: 'Verifiche e compiti, se non vi basta l\u2019app della scuola.' },
-  { id: 'parliamone', title: 'Proposte dei ragazzi', text: 'I ragazzi possono proporre di cambiare una regola dall\u2019app.' },
+  { id: 'spesa', title: tr('Lista della spesa'), text: tr('Chiunque aggiunge, chi va al supermercato spunta.') },
+  { id: 'turni', title: tr('Turni di casa'), text: tr('Lavastoviglie, spazzatura… il turno gira da solo.') },
+  { id: 'soldi', title: tr('Soldi'), text: tr('Paghetta, risparmi e rimborsi.') },
+  { id: 'lavoretti', title: tr('Lavoretti pagati'), text: tr('Lavori extra, oltre ai turni, pagati a cifra decisa prima.'), under: 'soldi' },
+  { id: 'regole', title: tr('Regole della casa'), text: tr('Un posto dove scriverle. Se ne parla a voce.') },
+  { id: 'serata', title: tr('Serata a tema'), text: tr('La domenica sera, organizzata a turno dai ragazzi.') },
+  { id: 'menu', title: tr('Menu della settimana'), text: tr('Per chi ama decidere prima cosa si mangia.') },
+  { id: 'scuola', title: tr('Scuola'), text: tr('Verifiche e compiti, se non vi basta l’app della scuola.') },
+  { id: 'parliamone', title: tr('Proposte dei ragazzi'), text: tr('I ragazzi possono proporre di cambiare una regola dall’app.') },
 ]
 
 /** Uguale al valore di partenza nel database (migrazione 0008). */

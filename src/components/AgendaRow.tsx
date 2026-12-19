@@ -7,6 +7,7 @@ import { hhmm } from '../lib/dates'
 import { KIND_LABEL } from '../lib/types'
 import type { AgendaItem } from '../lib/types'
 import { Countdown, Who } from './ui'
+import { tr } from '../lib/i18n'
 
 export function AgendaRow({ item, showCountdown = false, compact = false }: { item: AgendaItem; showCountdown?: boolean; compact?: boolean }) {
   const { memberById, isParent, me } = useFamily()
@@ -24,14 +25,14 @@ export function AgendaRow({ item, showCountdown = false, compact = false }: { it
     if (error) setDone(!next)
   }
   async function remove() {
-    if (window.confirm(`Eliminare "${item.title}"?`)) await supabase.from('agenda_items').delete().eq('id', item.id)
+    if (window.confirm(tr('Eliminare "{0}"?', item.title))) await supabase.from('agenda_items').delete().eq('id', item.id)
   }
 
   return (
     <div className={`row row-stack ${done ? 'is-done' : ''}`}>
       <label className="row-main">
         <input type="checkbox" checked={done} disabled={!canToggle} onChange={toggle}
-          aria-label={done ? 'Segna come da fare' : 'Segna come fatto'} />
+          aria-label={done ? tr('Segna come da fare') : tr('Segna come fatto')} />
         <span className="row-title">{item.at_time && <b className="time">{hhmm(item.at_time)}</b>}{item.title}</span>
       </label>
       {(!compact || showCountdown) && (
@@ -41,7 +42,7 @@ export function AgendaRow({ item, showCountdown = false, compact = false }: { it
           {!compact && item.subject && <span className="tag tag-soft">{item.subject}</span>}
           {!compact && <Who member={who} />}
           {showCountdown && <Countdown day={item.day} />}
-          {!compact && driver && <span>accompagna {driver.display_name}</span>}
+          {!compact && driver && <span>{tr('accompagna')}{' '}{driver.display_name}</span>}
           {!compact && item.notes && <span className="note">{item.notes}</span>}
           </span>
           {canDelete && !compact && (

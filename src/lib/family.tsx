@@ -3,6 +3,8 @@ import type { ReactNode } from 'react'
 import { supabase } from './supabase'
 import type { Family, Member } from './types'
 import { readCache, writeCache } from './offline'
+import { tr, lang } from './i18n'
+import { setCurrency } from './dates'
 
 interface FamilyState {
   me: Member
@@ -17,7 +19,7 @@ const Ctx = createContext<FamilyState | null>(null)
 
 export function useFamily(): FamilyState {
   const v = useContext(Ctx)
-  if (!v) throw new Error('useFamily fuori dal provider')
+  if (!v) throw new Error(tr('useFamily fuori dal provider'))
   return v
 }
 
@@ -30,6 +32,7 @@ export function useLoadFamily(userId: string) {
   type S = { me: Member | null; family: Family | null; members: Member[]; loading: boolean }
   const [state, setState] = useState<S>(() => {
     const c = readCache<Omit<S, 'loading'>>(`family:${userId}`)
+    setCurrency(c?.family?.currency)
     return c?.me ? { ...c, loading: false } : { me: null, family: null, members: [], loading: true }
   })
   const load = useCallback(async () => {
@@ -42,9 +45,12 @@ export function useLoadFamily(userId: string) {
     const me = (members ?? []).find((m) => m.user_id === userId) ?? null
     let family: Family | null = null
     if (me) {
-      const { data } = await supabase.from('families').select('id,name,sections').eq('id', me.family_id).single()
+      const { data } = await supabase.from('families').select('id,name,sections,country,currency,timezone').eq('id', me.family_id).single()
       family = data
     }
+    setCurrency(family?.currency)
+    // La lingua scelta su questo telefono vale; il server la tiene per i promemoria.
+    if (me && me.language && me.language !== lang) void supabase.rpc('set_my_language', { p_lang: lang })
     const next = { me, family, members: members ?? [] }
     if (me && family) writeCache(`family:${userId}`, next)
     setState({ ...next, loading: false })

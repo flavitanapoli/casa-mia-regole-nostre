@@ -6,6 +6,7 @@ import { addDays, dayColor, iso, parseDay, shortDate, startOfWeek, today, weekda
 import { teenOfWeek } from '../../lib/rotation'
 import type { MenuEntry, MenuLike } from '../../lib/types'
 import { Card, Empty, ErrorNote, Segmented, Sheet, Who } from '../../components/ui'
+import { tr } from '../../lib/i18n'
 
 /**
  * Menu della settimana: lo propone a turno un ragazzo, tutti possono aggiungere.
@@ -44,12 +45,12 @@ export function Menu() {
     <>
       <div className="toolbar">
         <div className="nav-period">
-          <button className="icon-btn" onClick={() => setMonday((m) => addDays(m, -7))} aria-label="Settimana prima"><ChevronLeft /></button>
+          <button className="icon-btn" onClick={() => setMonday((m) => addDays(m, -7))} aria-label={tr('Settimana prima')}><ChevronLeft /></button>
           <span className="period">{shortDate(days[0])} – {shortDate(days[6])}</span>
-          <button className="icon-btn" onClick={() => setMonday((m) => addDays(m, 7))} aria-label="Settimana dopo"><ChevronRight /></button>
+          <button className="icon-btn" onClick={() => setMonday((m) => addDays(m, 7))} aria-label={tr('Settimana dopo')}><ChevronRight /></button>
         </div>
         {proposer && (
-          <span className="pill pill-soon">Propone il menu: {proposer.id === me.id ? 'tu' : proposer.display_name}</span>
+          <span className="pill pill-soon">{tr('Propone il menu:')}{' '}{proposer.id === me.id ? 'tu' : proposer.display_name}</span>
         )}
       </div>
 
@@ -60,9 +61,9 @@ export function Menu() {
             <section key={d} className={`day ${d === today() ? 'is-today' : ''}`} style={{ background: dayColor(parseDay(d)) }}>
               <header>
                 <h3><span className="dname">{weekdayName(parseDay(d))}</span> {parseDay(d).getDate()}</h3>
-                <button className="icon-btn subtle" onClick={() => setEditing({ day: d })} aria-label={`Proponi un piatto per ${weekdayName(parseDay(d))}`}><Plus size={18} /> <span className="small">Proponi</span></button>
+                <button className="icon-btn subtle" onClick={() => setEditing({ day: d })} aria-label={tr('Proponi un piatto per {0}', weekdayName(parseDay(d)))}><Plus size={18} /> <span className="small">{tr('Proponi')}</span></button>
               </header>
-              {dayEntries.length === 0 && <p className="muted small">Ancora da decidere</p>}
+              {dayEntries.length === 0 && <p className="muted small">{tr('Ancora da decidere')}</p>}
               {dayEntries.map((e) => {
                 const ls = likesOf(e.id)
                 const mine = ls.some((l) => l.member_id === me.id)
@@ -78,7 +79,7 @@ export function Menu() {
                     </span>
                     <span className="row-side">
                       <button className={`heart ${mine ? 'on' : ''}`} onClick={() => toggleLike(e)} aria-pressed={mine}
-                        aria-label={mine ? `Togli mi piace a ${e.dish}` : `Mi piace ${e.dish}`}
+                        aria-label={mine ? tr('Togli mi piace a {0}', e.dish) : tr('Mi piace {0}', e.dish)}
                         title={ls.map((l) => memberById(l.member_id)?.display_name).filter(Boolean).join(', ')}>
                         <Heart size={18} fill={mine ? 'currentColor' : 'none'} aria-hidden />{ls.length > 0 && <b>{ls.length}</b>}
                       </button>
@@ -92,14 +93,14 @@ export function Menu() {
         })}
       </div>
 
-      <Card title="I più amati" icon={<Heart size={20} />}>
-        {favorites.length === 0 ? <Empty>Mettete un cuore ai piatti che vi piacciono: qui torneranno fuori quando non sapete cosa cucinare.</Empty>
+      <Card title={tr('I più amati')} icon={<Heart size={20} />}>
+        {favorites.length === 0 ? <Empty>{tr('Mettete un cuore ai piatti che vi piacciono: qui torneranno fuori quando non sapete cosa cucinare.')}</Empty>
           : favorites.map((f) => (
             <div className="row" key={f.dish}>
               <span className="row-text"><span className="row-title">{f.dish}</span>
-                <span className="row-meta">{f.hearts} {f.hearts === 1 ? 'cuore' : 'cuori'} · fatto {f.times} {f.times === 1 ? 'volta' : 'volte'}</span></span>
+                <span className="row-meta">{f.hearts === 1 ? tr('1 cuore') : tr('{0} cuori', f.hearts)} {tr('· fatto')}{' '}{f.times === 1 ? tr('1 volta') : tr('{0} volte', f.times)}</span></span>
               <button className="btn small ghost" onClick={() => setEditing({ day: nextFreeDay(days, entries.rows), dish: f.dish })}>
-                <RotateCcw size={16} /> Rimetti in menu
+                <RotateCcw size={16} /> {tr('Rimetti in menu')}
               </button>
             </div>
           ))}
@@ -133,11 +134,11 @@ function MenuSheet({ day: initialDay, entry, dish: initialDish, onClose }: { day
       ? await supabase.from('menu_entries').update(row).eq('id', entry.id)
       : await supabase.from('menu_entries').insert(row)
     setBusy(false)
-    if (error) setErr(error.code === '23505' ? 'Per quel pasto c\'è già un piatto: modificalo oppure scegli pranzo.' : errorText(error))
+    if (error) setErr(error.code === '23505' ? tr('Per quel pasto c\'è già un piatto: modificalo oppure scegli pranzo.') : errorText(error))
     else onClose()
   }
   async function remove() {
-    if (entry && window.confirm(`Togliere "${entry.dish}" dal menu di quel giorno? Vanno via anche i suoi cuori.`)) {
+    if (entry && window.confirm(tr('Togliere "{0}" dal menu di quel giorno? Vanno via anche i suoi cuori.', entry.dish))) {
       await supabase.from('menu_entries').delete().eq('id', entry.id)
       onClose()
     }
@@ -146,31 +147,31 @@ function MenuSheet({ day: initialDay, entry, dish: initialDish, onClose }: { day
   if (!canEdit) {
     return (
       <Sheet title={entry!.dish} onClose={onClose}>
-        <p className="muted">Lo può cambiare chi l'ha proposto o un genitore. Se non ti convince, metti il cuore a un'alternativa o proponila per un altro giorno.</p>
+        <p className="muted">{tr('Lo può cambiare chi l\'ha proposto o un genitore. Se non ti convince, metti il cuore a un\'alternativa o proponila per un altro giorno.')}</p>
       </Sheet>
     )
   }
 
   return (
-    <Sheet title={entry ? 'Modifica piatto' : 'Proponi un piatto'} onClose={onClose}>
+    <Sheet title={entry ? tr('Modifica piatto') : tr('Proponi un piatto')} onClose={onClose}>
       <form className="form" onSubmit={save}>
-        <label>Piatto
-          <input required maxLength={80} value={dish} onChange={(e) => setDish(e.target.value)} placeholder="Es. Pasta al pesto" />
+        <label>{tr('Piatto')}
+          <input required maxLength={80} value={dish} onChange={(e) => setDish(e.target.value)} placeholder={tr('Es. Pasta al pesto')} />
         </label>
         <div className="row2">
-          <label>Giorno
+          <label>{tr('Giorno')}
             <input type="date" required value={day} onChange={(e) => setDay(e.target.value)} />
           </label>
-          <div className="field">Pasto
-            <Segmented label="Pasto" value={meal} onChange={setMeal} options={[{ id: 'pranzo', label: 'Pranzo' }, { id: 'cena', label: 'Cena' }]} />
+          <div className="field">{tr('Pasto')}
+            <Segmented label={tr('Pasto')} value={meal} onChange={setMeal} options={[{ id: 'pranzo', label: tr('Pranzo') }, { id: 'cena', label: tr('Cena') }]} />
           </div>
         </div>
-        <label>Note (facoltative)
-          <input maxLength={200} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Es. senza cipolla per Marco" />
+        <label>{tr('Note (facoltative)')}
+          <input maxLength={200} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={tr('Es. senza cipolla per Marco')} />
         </label>
         <ErrorNote text={err} />
-        <button className="btn primary" disabled={busy}>{busy ? 'Salvo…' : 'Salva'}</button>
-        {entry && <button type="button" className="btn ghost small" onClick={remove}>Togli dal menu</button>}
+        <button className="btn primary" disabled={busy}>{busy ? tr('Salvo…') : tr('Salva')}</button>
+        {entry && <button type="button" className="btn ghost small" onClick={remove}>{tr('Togli dal menu')}</button>}
       </form>
     </Sheet>
   )

@@ -302,3 +302,9 @@ a.btn { text-decoration: none; }
 .switch:checked::after { transform: translateX(20px); }
 .switch:disabled { opacity: .6; cursor: default; }
 .promise { font-style: italic; color: var(--violet); font-weight: 600; }
+
+/* ---------- Lingua ---------- */
+.lang-switch { display: flex; gap: 8px; justify-content: center; margin: 4px 0 10px; }
+.lang-switch .lang { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 0.9rem; color: var(--muted); cursor: pointer; }
+.lang-switch .lang.on { border-color: var(--violet); color: var(--violet); background: #f5f3ff; font-weight: 650; }
+.field-title { font-weight: 650; font-size: 0.95rem; margin: 6px 0 4px; }

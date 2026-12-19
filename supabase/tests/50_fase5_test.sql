@@ -44,14 +44,16 @@ insert into paperwork (title, kind, due_on) values ('Firma gita', 'firma', (now(
 insert into notification_settings (member_id, family_id, morning, evening) select :'m_anna', family_id, true, true from members where id = :'m_anna';
 
 reset role;
+select ((date_trunc('day', now() at time zone 'Europe/Rome') + interval '19 hours 10 minutes') at time zone 'Europe/Rome') as sera_now \gset
+select ((date_trunc('day', now() at time zone 'Europe/Rome') + interval '7 hours 40 minutes') at time zone 'Europe/Rome') as mattina_now \gset
 set role service_role;
 select public.t_assert(public.t_fails($$select public.push_batch('sbagliato-sbagliato-sbagliato-sbagliato', 'sera')$$), 'gettone sbagliato rifiutato');
-select public.push_batch(:'tok', 'sera') as batch \gset
+select public.push_batch(:'tok', 'sera', :'sera_now') as batch \gset
 select public.t_assert(jsonb_array_length(:'batch'::jsonb) = 3, 'sera: un messaggio per ciascun telefono (Anna 2, Leo 1)');
 select public.t_assert(position('segreta' in :'batch') = 0 and position('gita' in :'batch') = 0, 'nessun dettaglio nei messaggi');
 select public.t_assert(position('Domani hai una scadenza.' in :'batch') > 0, 'testo neutro');
-select public.t_assert(jsonb_array_length(public.push_batch(:'tok', 'sera')) = 0, 'al massimo un invio per fascia al giorno');
-select public.t_assert(jsonb_array_length(public.push_batch(:'tok', 'mattina')) = 0, 'mattina: niente da fare oggi, niente notifica');
+select public.t_assert(jsonb_array_length(public.push_batch(:'tok', 'sera', :'sera_now')) = 0, 'al massimo un invio per fascia al giorno');
+select public.t_assert(jsonb_array_length(public.push_batch(:'tok', 'mattina', :'mattina_now')) = 0, 'mattina: niente da fare oggi, niente notifica');
 reset role;
 set role authenticated;
 select set_config('request.jwt.claim.sub', :'leo', false);
@@ -60,7 +62,7 @@ select public.t_assert(public.t_fails(format($$insert into notification_settings
 reset role;
 delete from private.push_log;
 set role service_role;
-select public.t_assert(jsonb_array_length(public.push_batch(:'tok', 'sera')) = 2, 'chi ha spento i promemoria non li riceve');
+select public.t_assert(jsonb_array_length(public.push_batch(:'tok', 'sera', :'sera_now')) = 2, 'chi ha spento i promemoria non li riceve');
 select public.push_set_keys(:'tok', 'PUB', 'PRIV');
 select public.t_assert((public.push_keys(:'tok') ->> 'private') = 'PRIV', 'chiavi lette dal Vault');
 reset role;

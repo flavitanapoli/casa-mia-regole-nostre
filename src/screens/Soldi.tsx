@@ -3,14 +3,15 @@ import { useState } from 'react'
 import { Wallet, Coins, Hammer, ArrowLeftRight, PiggyBank, PieChart, Plus, Check, Lock } from 'lucide-react'
 import { supabase, errorText } from '../lib/supabase'
 import { useFamily, useLive } from '../lib/family'
-import { euro, shortDate, today } from '../lib/dates'
+import { euro, shortDate, today, exampleAmount } from '../lib/dates'
 import { toCents } from '../lib/money'
 import type { Allowance, AllowancePayment, Budget, BudgetExpense, ExtraJob, Reimbursement, SavingsGoal } from '../lib/types'
 import { Card, Empty, ErrorNote, Segmented, Sheet, Who } from '../components/ui'
 import { useParentArea } from '../components/ParentArea'
+import { tr } from '../lib/i18n'
 
 const JOB_LABEL: Record<ExtraJob['status'], string> = {
-  proposto: 'proposto, da decidere', concordato: 'concordato', fatto: 'fatto, da pagare', pagato: 'pagato', rifiutato: 'non concordato',
+  proposto: tr('proposto, da decidere'), concordato: tr('concordato'), fatto: tr('fatto, da pagare'), pagato: tr('pagato'), rifiutato: tr('non concordato'),
 }
 
 /**
@@ -31,16 +32,16 @@ export function Soldi() {
 
   return (
     <div className="screen">
-      <h1 className="title-row"><Wallet size={26} /> Soldi</h1>
+      <h1 className="title-row"><Wallet size={26} /> {tr('Soldi')}</h1>
 
       {isParent && toDecide.length > 0 && (
-        <Card title="Da decidere" icon={<Check size={20} />} className="card-accent">
+        <Card title={tr('Da decidere')} icon={<Check size={20} />} className="card-accent">
           {toDecide.map((j) => <JobRow key={j.id} job={j} showWho />)}
         </Card>
       )}
 
       {isParent && teens.length > 1 && (
-        <Segmented label="Di chi" value={selected} onChange={setSelected} options={teens.map((t) => ({ id: t.id, label: t.display_name }))} />
+        <Segmented label={tr('Di chi')} value={selected} onChange={setSelected} options={teens.map((t) => ({ id: t.id, label: t.display_name }))} />
       )}
 
       {who && (!isParent || teens.length > 0) ? (
@@ -49,7 +50,7 @@ export function Soldi() {
           {jobsOn && <JobsCard memberId={who} jobs={jobs.rows.filter((j) => j.member_id === who && (!isParent || (j.status !== 'proposto' && j.status !== 'fatto')))} />}
           <SavingsCard memberId={who} />
         </div>
-      ) : isParent ? <Empty>Paghetta e risparmi compaiono quando in famiglia ci sono dei ragazzi.</Empty> : null}
+      ) : isParent ? <Empty>{tr('Paghetta e risparmi compaiono quando in famiglia ci sono dei ragazzi.')}</Empty> : null}
 
       <ReimbCard rows={reimb.rows} />
       {isParent && <BudgetCard />}
@@ -78,15 +79,15 @@ function AllowanceCard({ memberId }: { memberId: string }) {
   }
 
   return (
-    <Card title="Paghetta" icon={<Coins size={20} />}>
-      {a ? <p className="big">{euro(a.amount_cents)} <span className="muted small">{a.frequency === 'settimanale' ? 'a settimana' : 'al mese'}</span></p>
-        : <Empty>{isParent ? `Nessuna paghetta impostata per ${name}.` : 'Nessuna paghetta impostata.'}</Empty>}
+    <Card title={tr('Paghetta')} icon={<Coins size={20} />}>
+      {a ? <p className="big">{euro(a.amount_cents)} <span className="muted small">{a.frequency === 'settimanale' ? tr('a settimana') : tr('al mese')}</span></p>
+        : <Empty>{isParent ? tr('Nessuna paghetta impostata per {0}.', name) : tr('Nessuna paghetta impostata.')}</Empty>}
       {a?.notes && <p className="muted small">{a.notes}</p>}
-      {mine.length > 0 && <p className="muted small">Ultime date: {mine.map((p) => `${euro(p.amount_cents)} il ${shortDate(p.paid_on)}`).join(', ')}</p>}
+      {mine.length > 0 && <p className="muted small">{tr('Ultime date:')}{' '}{mine.map((p) => tr('{0} il {1}', euro(p.amount_cents), shortDate(p.paid_on))).join(', ')}</p>}
       {isParent && (
         <div className="actions">
-          {a && <button className="btn small primary" onClick={paid}><Check size={16} /> Paghetta data oggi</button>}
-          <button className="btn small ghost" onClick={edit}><Lock size={14} /> {a ? 'Cambia' : 'Imposta'}</button>
+          {a && <button className="btn small primary" onClick={paid}><Check size={16} /> {tr('Paghetta data oggi')}</button>}
+          <button className="btn small ghost" onClick={edit}><Lock size={14} /> {a ? tr('Cambia') : tr('Imposta')}</button>
         </div>
       )}
       <ErrorNote text={err} />
@@ -103,7 +104,7 @@ function AllowanceSheet({ memberId, current, onClose }: { memberId: string; curr
   async function save(e: React.FormEvent) {
     e.preventDefault()
     const cents = toCents(amount)
-    if (cents == null || Number.isNaN(cents)) { setErr('Scrivi una cifra, per esempio 10 oppure 7,50.'); return }
+    if (cents == null || Number.isNaN(cents)) { setErr(tr('Scrivi una cifra, per esempio 10 oppure 7,50.')); return }
     const row = { member_id: memberId, amount_cents: cents, frequency: freq, notes: notes.trim() || null }
     const { error } = current
       ? await supabase.from('allowances').update(row).eq('id', current.id)
@@ -111,19 +112,19 @@ function AllowanceSheet({ memberId, current, onClose }: { memberId: string; curr
     if (error) setErr(errorText(error)); else onClose()
   }
   async function remove() {
-    if (current && window.confirm('Togliere la paghetta?')) { await supabase.from('allowances').delete().eq('id', current.id); onClose() }
+    if (current && window.confirm(tr('Togliere la paghetta?'))) { await supabase.from('allowances').delete().eq('id', current.id); onClose() }
   }
   return (
-    <Sheet title="Paghetta" onClose={onClose}>
+    <Sheet title={tr('Paghetta')} onClose={onClose}>
       <form className="form" onSubmit={save}>
-        <label>Quanto (€)<input inputMode="decimal" required value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="10" /></label>
-        <div className="field">Ogni quanto
-          <Segmented label="Frequenza" value={freq} onChange={setFreq} options={[{ id: 'settimanale', label: 'Ogni settimana' }, { id: 'mensile', label: 'Ogni mese' }]} />
+        <label>{tr('Quanto (€)')}<input inputMode="decimal" required value={amount} onChange={(e) => setAmount(e.target.value)} placeholder={exampleAmount(10)} /></label>
+        <div className="field">{tr('Ogni quanto')}
+          <Segmented label={tr('Frequenza')} value={freq} onChange={setFreq} options={[{ id: 'settimanale', label: tr('Ogni settimana') }, { id: 'mensile', label: tr('Ogni mese') }]} />
         </div>
-        <label>Note (facoltative)<input maxLength={200} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Es. comprende la ricarica del telefono" /></label>
+        <label>{tr('Note (facoltative)')}<input maxLength={200} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={tr('Es. comprende la ricarica del telefono')} /></label>
         <ErrorNote text={err} />
-        <button className="btn primary">Salva</button>
-        {current && <button type="button" className="btn ghost small" onClick={remove}>Togli la paghetta</button>}
+        <button className="btn primary">{tr('Salva')}</button>
+        {current && <button type="button" className="btn ghost small" onClick={remove}>{tr('Togli la paghetta')}</button>}
       </form>
     </Sheet>
   )
@@ -136,12 +137,12 @@ function JobsCard({ memberId, jobs }: { memberId: string; jobs: ExtraJob[] }) {
   const recent = jobs.filter((j) => j.status !== 'pagato' && j.status !== 'rifiutato')
   const done = jobs.filter((j) => j.status === 'pagato').slice(0, 3)
   return (
-    <Card title="Lavoretti extra" icon={<Hammer size={20} />}
-      action={<button className="btn small add-btn" onClick={() => setAdding(true)} aria-label="Nuovo lavoretto"><Plus size={16} /> Aggiungi</button>}>
-      <p className="muted small">{isParent ? `Lavori in più, pagati, decisi insieme prima di farli.` : 'Vuoi guadagnare qualcosa? Proponi un lavoro in più e la cifra: se i tuoi genitori sono d\'accordo, lo fai e vieni pagato.'}</p>
-      {recent.length === 0 ? <Empty>Nessun lavoretto in corso{isParent ? ` per ${memberById(memberId)?.display_name ?? ''}` : ''}.</Empty>
+    <Card title={tr('Lavoretti extra')} icon={<Hammer size={20} />}
+      action={<button className="btn small add-btn" onClick={() => setAdding(true)} aria-label={tr('Nuovo lavoretto')}><Plus size={16} /> {tr('Aggiungi')}</button>}>
+      <p className="muted small">{isParent ? tr('Lavori in più, pagati, decisi insieme prima di farli.') : tr('Vuoi guadagnare qualcosa? Proponi un lavoro in più e la cifra: se i tuoi genitori sono d\'accordo, lo fai e vieni pagato.')}</p>
+      {recent.length === 0 ? <Empty>{isParent ? tr('Nessun lavoretto in corso per {0}.', memberById(memberId)?.display_name ?? '') : tr('Nessun lavoretto in corso.')}</Empty>
         : recent.map((j) => <JobRow key={j.id} job={j} />)}
-      {done.length > 0 && <p className="muted small">Pagati di recente: {done.map((j) => `${j.title} (${euro(j.amount_cents)})`).join(', ')}</p>}
+      {done.length > 0 && <p className="muted small">{tr('Pagati di recente:')}{' '}{done.map((j) => `${j.title} (${euro(j.amount_cents)})`).join(', ')}</p>}
       {adding && <JobSheet memberId={memberId} onClose={() => setAdding(false)} />}
     </Card>
   )
@@ -165,11 +166,11 @@ function JobRow({ job, showWho = false }: { job: ExtraJob; showWho?: boolean }) 
       </span>
       <span className="row-side">
         {isParent && job.status === 'proposto' && <>
-          <button className="btn small primary" onClick={() => set('concordato')}>Va bene</button>
-          <button className="btn small ghost" onClick={() => set('rifiutato')}>No</button>
+          <button className="btn small primary" onClick={() => set('concordato')}>{tr('Va bene')}</button>
+          <button className="btn small ghost" onClick={() => set('rifiutato')}>{tr('No')}</button>
         </>}
-        {isParent && (job.status === 'fatto' || job.status === 'concordato') && <button className="btn small primary" onClick={() => set('pagato')}>Pagato</button>}
-        {!isParent && mine && job.status === 'concordato' && <button className="btn small primary" onClick={() => set('fatto')}><Check size={16} /> Fatto</button>}
+        {isParent && (job.status === 'fatto' || job.status === 'concordato') && <button className="btn small primary" onClick={() => set('pagato')}>{tr('Pagato')}</button>}
+        {!isParent && mine && job.status === 'concordato' && <button className="btn small primary" onClick={() => set('fatto')}><Check size={16} /> {tr('Fatto')}</button>}
       </span>
     </div>
   )
@@ -183,18 +184,18 @@ function JobSheet({ memberId, onClose }: { memberId: string; onClose: () => void
   async function save(e: React.FormEvent) {
     e.preventDefault()
     const cents = toCents(amount)
-    if (cents == null || Number.isNaN(cents)) { setErr('Scrivi una cifra, per esempio 5.'); return }
+    if (cents == null || Number.isNaN(cents)) { setErr(tr('Scrivi una cifra, per esempio 5.')); return }
     const { error } = await supabase.from('extra_jobs').insert({ member_id: memberId, title: title.trim(), amount_cents: cents, status: isParent ? 'concordato' : 'proposto' })
     if (error) setErr(errorText(error)); else onClose()
   }
   return (
-    <Sheet title={isParent ? 'Offri un lavoretto' : 'Proponi un lavoretto'} onClose={onClose}>
+    <Sheet title={isParent ? tr('Offri un lavoretto') : tr('Proponi un lavoretto')} onClose={onClose}>
       <form className="form" onSubmit={save}>
-        <label>Che lavoro<input required maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Es. Lavare la macchina" /></label>
-        <label>Per quanto (€)<input inputMode="decimal" required value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="5" /></label>
-        <p className="muted small">{isParent ? 'Risulta già concordato: quando è fatto, segnalo come pagato.' : 'Arriva ai tuoi genitori come proposta: possono dire va bene o no.'}</p>
+        <label>{tr('Che lavoro')}<input required maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={tr('Es. Lavare la macchina')} /></label>
+        <label>{tr('Per quanto (€)')}<input inputMode="decimal" required value={amount} onChange={(e) => setAmount(e.target.value)} placeholder={exampleAmount(5)} /></label>
+        <p className="muted small">{isParent ? tr('Risulta già concordato: quando è fatto, segnalo come pagato.') : tr('Arriva ai tuoi genitori come proposta: possono dire va bene o no.')}</p>
         <ErrorNote text={err} />
-        <button className="btn primary">{isParent ? 'Offri' : 'Proponi'}</button>
+        <button className="btn primary">{isParent ? tr('Offri') : tr('Proponi')}</button>
       </form>
     </Sheet>
   )
@@ -208,24 +209,24 @@ function SavingsCard({ memberId }: { memberId: string }) {
   const mine = goals.rows.filter((g) => g.member_id === memberId)
   const own = memberId === me.id
   async function add(g: SavingsGoal) {
-    const v = window.prompt(`Quanto aggiungi a "${g.title}"? (€)`, '5')
+    const v = window.prompt(tr('Quanto aggiungi a "{0}"? (€)', g.title), '5')
     if (v == null) return
     const c = toCents(v)
     if (c == null || Number.isNaN(c)) return
     await supabase.from('savings_goals').update({ saved_cents: g.saved_cents + c }).eq('id', g.id)
   }
   return (
-    <Card title="Risparmi" icon={<PiggyBank size={20} />}
-      action={own ? <button className="btn small add-btn" onClick={() => setAdding(true)} aria-label="Nuovo obiettivo"><Plus size={16} /> Aggiungi</button> : undefined}>
-      {mine.length === 0 ? <Empty>{own ? 'Metti un obiettivo, per esempio "Cuffie: 60 €", e segna quanto hai messo da parte.' : 'Nessun obiettivo di risparmio.'}</Empty>
+    <Card title={tr('Risparmi')} icon={<PiggyBank size={20} />}
+      action={own ? <button className="btn small add-btn" onClick={() => setAdding(true)} aria-label={tr('Nuovo obiettivo')}><Plus size={16} /> {tr('Aggiungi')}</button> : undefined}>
+      {mine.length === 0 ? <Empty>{own ? tr('Metti un obiettivo, per esempio "Cuffie: 60 €", e segna quanto hai messo da parte.') : tr('Nessun obiettivo di risparmio.')}</Empty>
         : mine.map((g) => {
           const pct = Math.min(100, Math.round((g.saved_cents / g.target_cents) * 100))
           return (
             <div key={g.id} className="goal">
-              <div className="goal-head"><b>{g.title}</b><span>{euro(g.saved_cents)} di {euro(g.target_cents)}</span></div>
+              <div className="goal-head"><b>{g.title}</b><span>{euro(g.saved_cents)} {tr('di')}{' '}{euro(g.target_cents)}</span></div>
               <div className="bar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`${g.title}: ${pct}%`}><i style={{ width: `${pct}%` }} /></div>
-              {g.done_at ? <p className="info small">Obiettivo raggiunto!</p>
-                : own && <button className="btn small ghost" onClick={() => add(g)}><Plus size={14} /> Aggiungi soldi</button>}
+              {g.done_at ? <p className="info small">{tr('Obiettivo raggiunto!')}</p>
+                : own && <button className="btn small ghost" onClick={() => add(g)}><Plus size={14} /> {tr('Aggiungi soldi')}</button>}
             </div>
           )
         })}
@@ -243,18 +244,18 @@ function GoalSheet({ onClose }: { onClose: () => void }) {
   async function save(e: React.FormEvent) {
     e.preventDefault()
     const t = toCents(target), s = toCents(saved) ?? 0
-    if (!t || Number.isNaN(t) || Number.isNaN(s)) { setErr('Controlla le cifre.'); return }
+    if (!t || Number.isNaN(t) || Number.isNaN(s)) { setErr(tr('Controlla le cifre.')); return }
     const { error } = await supabase.from('savings_goals').insert({ member_id: me.id, title: title.trim(), target_cents: t, saved_cents: s })
     if (error) setErr(errorText(error)); else onClose()
   }
   return (
-    <Sheet title="Nuovo obiettivo di risparmio" onClose={onClose}>
+    <Sheet title={tr('Nuovo obiettivo di risparmio')} onClose={onClose}>
       <form className="form" onSubmit={save}>
-        <label>Per cosa<input required maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Es. Cuffie" /></label>
-        <label>Quanto serve (€)<input inputMode="decimal" required value={target} onChange={(e) => setTarget(e.target.value)} placeholder="60" /></label>
-        <label>Quanto hai già (€)<input inputMode="decimal" value={saved} onChange={(e) => setSaved(e.target.value)} placeholder="0" /></label>
+        <label>{tr('Per cosa')}<input required maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={tr('Es. Cuffie')} /></label>
+        <label>{tr('Quanto serve (€)')}<input inputMode="decimal" required value={target} onChange={(e) => setTarget(e.target.value)} placeholder={exampleAmount(60)} /></label>
+        <label>{tr('Quanto hai già (€)')}<input inputMode="decimal" value={saved} onChange={(e) => setSaved(e.target.value)} placeholder="0" /></label>
         <ErrorNote text={err} />
-        <button className="btn primary">Salva</button>
+        <button className="btn primary">{tr('Salva')}</button>
       </form>
     </Sheet>
   )
@@ -269,21 +270,21 @@ function ReimbCard({ rows }: { rows: Reimbursement[] }) {
     await supabase.from('reimbursements').update({ status }).eq('id', r.id)
   }
   return (
-    <Card title="Rimborsi tra noi" icon={<ArrowLeftRight size={20} />}
-      action={<button className="btn small add-btn" onClick={() => setAdding(true)} aria-label="Nuovo rimborso"><Plus size={16} /> Aggiungi</button>}>
-      <p className="muted small">Chi ha anticipato soldi per qualcun altro? Scrivilo qui così nessuno se lo dimentica.</p>
-      {open.length === 0 ? <Empty>Nessun conto in sospeso.</Empty> : open.map((r) => {
+    <Card title={tr('Rimborsi tra noi')} icon={<ArrowLeftRight size={20} />}
+      action={<button className="btn small add-btn" onClick={() => setAdding(true)} aria-label={tr('Nuovo rimborso')}><Plus size={16} /> {tr('Aggiungi')}</button>}>
+      <p className="muted small">{tr('Chi ha anticipato soldi per qualcun altro? Scrivilo qui così nessuno se lo dimentica.')}</p>
+      {open.length === 0 ? <Empty>{tr('Nessun conto in sospeso.')}</Empty> : open.map((r) => {
         const debtor = memberById(r.debtor_id), creditor = memberById(r.creditor_id)
         const iOwe = r.debtor_id === me.id, owedToMe = r.creditor_id === me.id
         return (
           <div className="row row-stack" key={r.id}>
             <span className="row-text">
-              <span className="row-title">{iOwe ? `Devi ${euro(r.amount_cents)} a ${creditor?.display_name}` : owedToMe ? `${debtor?.display_name} ti deve ${euro(r.amount_cents)}` : `${debtor?.display_name} deve ${euro(r.amount_cents)} a ${creditor?.display_name}`}</span>
+              <span className="row-title">{iOwe ? tr('Devi {0} a {1}', euro(r.amount_cents), creditor?.display_name) : owedToMe ? tr('{0} ti deve {1}', debtor?.display_name, euro(r.amount_cents)) : tr('{0} deve {1} a {2}', debtor?.display_name, euro(r.amount_cents), creditor?.display_name)}</span>
               <span className="row-meta">{r.title} · {shortDate(r.created_at.slice(0, 10))}</span>
             </span>
             <span className="row-actions">
-              {(owedToMe || isParent) && <button className="btn small primary" onClick={() => close(r, 'saldato')}>{owedToMe ? 'Li ho ricevuti' : r.debtor_id === me.id ? 'Ho pagato' : 'Segna come pagato'}</button>}
-              {(r.created_by === me.id || isParent) && <button className="btn small ghost" onClick={() => close(r, 'annullato')}>Non vale più</button>}
+              {(owedToMe || isParent) && <button className="btn small primary" onClick={() => close(r, 'saldato')}>{owedToMe ? tr('Li ho ricevuti') : r.debtor_id === me.id ? tr('Ho pagato') : tr('Segna come pagato')}</button>}
+              {(r.created_by === me.id || isParent) && <button className="btn small ghost" onClick={() => close(r, 'annullato')}>{tr('Non vale più')}</button>}
             </span>
           </div>
         )
@@ -304,23 +305,23 @@ function ReimbSheet({ onClose }: { onClose: () => void }) {
   async function save(e: React.FormEvent) {
     e.preventDefault()
     const c = toCents(amount)
-    if (!c || Number.isNaN(c)) { setErr('Scrivi una cifra, per esempio 12,50.'); return }
+    if (!c || Number.isNaN(c)) { setErr(tr('Scrivi una cifra, per esempio 12,50.')); return }
     const row = dir === 'mi_deve' ? { debtor_id: other, creditor_id: me.id } : { debtor_id: me.id, creditor_id: other }
     const { error } = await supabase.from('reimbursements').insert({ ...row, title: title.trim(), amount_cents: c })
     if (error) setErr(errorText(error)); else onClose()
   }
   return (
-    <Sheet title="Nuovo rimborso" onClose={onClose}>
+    <Sheet title={tr('Nuovo rimborso')} onClose={onClose}>
       <form className="form" onSubmit={save}>
-        <Segmented label="Direzione" value={dir} onChange={setDir} options={[{ id: 'mi_deve', label: 'Mi deve dei soldi' }, { id: 'devo', label: 'Devo dei soldi' }]} />
-        <label>{dir === 'mi_deve' ? 'Chi ti deve i soldi' : 'A chi li devi'}
+        <Segmented label={tr('Direzione')} value={dir} onChange={setDir} options={[{ id: 'mi_deve', label: tr('Mi deve dei soldi') }, { id: 'devo', label: tr('Devo dei soldi') }]} />
+        <label>{dir === 'mi_deve' ? tr('Chi ti deve i soldi') : tr('A chi li devi')}
           <select value={other} onChange={(e) => setOther(e.target.value)}>{others.map((m) => <option key={m.id} value={m.id}>{m.display_name}</option>)}</select>
         </label>
-        <label>Per cosa<input required maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Es. pizza di sabato" /></label>
-        <label>Quanto (€)<input inputMode="decimal" required value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="12" /></label>
-        {!isParent && <p className="muted small">Lo vedete solo voi due e i genitori.</p>}
+        <label>{tr('Per cosa')}<input required maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={tr('Es. pizza di sabato')} /></label>
+        <label>{tr('Quanto (€)')}<input inputMode="decimal" required value={amount} onChange={(e) => setAmount(e.target.value)} placeholder={exampleAmount(12)} /></label>
+        {!isParent && <p className="muted small">{tr('Lo vedete solo voi due e i genitori.')}</p>}
         <ErrorNote text={err} />
-        <button className="btn primary">Salva</button>
+        <button className="btn primary">{tr('Salva')}</button>
       </form>
     </Sheet>
   )
@@ -340,18 +341,18 @@ function BudgetCard() {
   async function openEdit(b: Budget | 'new') { if (await requireUnlock()) setEditing(b) }
 
   return (
-    <Card title="Budget di famiglia" icon={<PieChart size={20} />}
-      action={<button className="btn small ghost" onClick={() => openEdit('new')}><Lock size={14} /> Nuova voce</button>}>
-      <p className="muted small">Lo vedono solo i genitori. Le voci si cambiano con il PIN, le spese si segnano liberamente.</p>
-      {active.length === 0 ? <Empty>Nessuna voce. Esempi: Spesa 600 €, Svago 100 €, Scuola 50 € al mese.</Empty> : active.map((b) => {
+    <Card title={tr('Budget di famiglia')} icon={<PieChart size={20} />}
+      action={<button className="btn small ghost" onClick={() => openEdit('new')}><Lock size={14} /> {tr('Nuova voce')}</button>}>
+      <p className="muted small">{tr('Lo vedono solo i genitori. Le voci si cambiano con il PIN, le spese si segnano liberamente.')}</p>
+      {active.length === 0 ? <Empty>{tr('Nessuna voce. Esempi: Spesa 600 €, Svago 100 €, Scuola 50 € al mese.')}</Empty> : active.map((b) => {
         const spent = exp.rows.filter((e) => e.budget_id === b.id && e.spent_on.startsWith(month)).reduce((s, e) => s + e.amount_cents, 0)
         const pct = b.monthly_cents ? Math.round((spent / b.monthly_cents) * 100) : 0
         return (
           <div key={b.id} className="goal">
-            <div className="goal-head"><button className="link" onClick={() => openEdit(b)}>{b.title}</button><span>{euro(spent)} di {euro(b.monthly_cents)} questo mese</span></div>
+            <div className="goal-head"><button className="link" onClick={() => openEdit(b)}>{b.title}</button><span>{euro(spent)} {tr('di')}{' '}{euro(b.monthly_cents)} {tr('questo mese')}</span></div>
             <div className={`bar ${pct > 100 ? 'over' : ''}`} role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`${b.title}: ${pct}%`}><i style={{ width: `${Math.min(100, pct)}%` }} /></div>
-            {pct > 100 && <p className="error small">Superato di {euro(spent - b.monthly_cents)}</p>}
-            <button className="btn small ghost" onClick={() => setSpending(b)}><Plus size={14} /> Segna una spesa</button>
+            {pct > 100 && <p className="error small">{tr('Superato di')}{' '}{euro(spent - b.monthly_cents)}</p>}
+            <button className="btn small ghost" onClick={() => setSpending(b)}><Plus size={14} /> {tr('Segna una spesa')}</button>
           </div>
         )
       })}
@@ -368,22 +369,22 @@ function BudgetSheet({ b, onClose }: { b: Budget | null; onClose: () => void }) 
   async function save(e: React.FormEvent) {
     e.preventDefault()
     const c = toCents(amount)
-    if (c == null || Number.isNaN(c)) { setErr('Scrivi una cifra, per esempio 600.'); return }
+    if (c == null || Number.isNaN(c)) { setErr(tr('Scrivi una cifra, per esempio 600.')); return }
     const row = { title: title.trim(), monthly_cents: c }
     const { error } = b ? await supabase.from('budgets').update(row).eq('id', b.id) : await supabase.from('budgets').insert(row)
     if (error) setErr(errorText(error)); else onClose()
   }
   async function remove() {
-    if (b && window.confirm(`Eliminare la voce "${b.title}" con tutte le sue spese?`)) { await supabase.from('budgets').delete().eq('id', b.id); onClose() }
+    if (b && window.confirm(tr('Eliminare la voce "{0}" con tutte le sue spese?', b.title))) { await supabase.from('budgets').delete().eq('id', b.id); onClose() }
   }
   return (
-    <Sheet title={b ? 'Modifica voce di budget' : 'Nuova voce di budget'} onClose={onClose}>
+    <Sheet title={b ? tr('Modifica voce di budget') : tr('Nuova voce di budget')} onClose={onClose}>
       <form className="form" onSubmit={save}>
-        <label>Voce<input required maxLength={60} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Es. Spesa" /></label>
-        <label>Al mese (€)<input inputMode="decimal" required value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="600" /></label>
+        <label>{tr('Voce')}<input required maxLength={60} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={tr('Es. Spesa')} /></label>
+        <label>{tr('Al mese (€)')}<input inputMode="decimal" required value={amount} onChange={(e) => setAmount(e.target.value)} placeholder={exampleAmount(600)} /></label>
         <ErrorNote text={err} />
-        <button className="btn primary">Salva</button>
-        {b && <button type="button" className="btn ghost small" onClick={remove}>Elimina la voce</button>}
+        <button className="btn primary">{tr('Salva')}</button>
+        {b && <button type="button" className="btn ghost small" onClick={remove}>{tr('Elimina la voce')}</button>}
       </form>
     </Sheet>
   )
@@ -397,18 +398,18 @@ function ExpenseSheet({ b, onClose }: { b: Budget; onClose: () => void }) {
   async function save(e: React.FormEvent) {
     e.preventDefault()
     const c = toCents(amount)
-    if (!c || Number.isNaN(c)) { setErr('Scrivi una cifra, per esempio 45,20.'); return }
+    if (!c || Number.isNaN(c)) { setErr(tr('Scrivi una cifra, per esempio 45,20.')); return }
     const { error } = await supabase.from('budget_expenses').insert({ budget_id: b.id, amount_cents: c, note: note.trim() || null, spent_on: day })
     if (error) setErr(errorText(error)); else onClose()
   }
   return (
     <Sheet title={`Spesa: ${b.title}`} onClose={onClose}>
       <form className="form" onSubmit={save}>
-        <label>Quanto (€)<input inputMode="decimal" required value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="45,20" /></label>
-        <label>Quando<input type="date" value={day} onChange={(e) => setDay(e.target.value)} /></label>
-        <label>Nota (facoltativa)<input maxLength={120} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Es. supermercato" /></label>
+        <label>{tr('Quanto (€)')}<input inputMode="decimal" required value={amount} onChange={(e) => setAmount(e.target.value)} placeholder={exampleAmount(45)} /></label>
+        <label>{tr('Quando')}<input type="date" value={day} onChange={(e) => setDay(e.target.value)} /></label>
+        <label>{tr('Nota (facoltativa)')}<input maxLength={120} value={note} onChange={(e) => setNote(e.target.value)} placeholder={tr('Es. supermercato')} /></label>
         <ErrorNote text={err} />
-        <button className="btn primary">Salva</button>
+        <button className="btn primary">{tr('Salva')}</button>
       </form>
     </Sheet>
   )

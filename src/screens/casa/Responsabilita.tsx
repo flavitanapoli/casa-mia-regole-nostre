@@ -8,14 +8,15 @@ import { assignee, periodStart } from '../../lib/rotation'
 import type { Responsibility, ResponsibilityDone } from '../../lib/types'
 import { Card, Empty, ErrorNote, Segmented, Sheet, Who } from '../../components/ui'
 import { RESP_ICONS, RespIcon } from './icons'
+import { tr } from '../../lib/i18n'
 
 const TEMPLATES: { title: string; icon: string; frequency: Responsibility['frequency'] }[] = [
-  { title: 'Lavastoviglie', icon: 'piatti', frequency: 'giornaliera' },
-  { title: 'Apparecchiare e sparecchiare', icon: 'tavola', frequency: 'giornaliera' },
-  { title: 'Portare giù la spazzatura', icon: 'spazzatura', frequency: 'settimanale' },
-  { title: 'Bagno', icon: 'bagno', frequency: 'settimanale' },
-  { title: 'Stendere e piegare il bucato', icon: 'bucato', frequency: 'settimanale' },
-  { title: 'Animali', icon: 'animali', frequency: 'settimanale' },
+  { title: tr('Lavastoviglie'), icon: 'piatti', frequency: 'giornaliera' },
+  { title: tr('Apparecchiare e sparecchiare'), icon: 'tavola', frequency: 'giornaliera' },
+  { title: tr('Portare giù la spazzatura'), icon: 'spazzatura', frequency: 'settimanale' },
+  { title: tr('Bagno'), icon: 'bagno', frequency: 'settimanale' },
+  { title: tr('Stendere e piegare il bucato'), icon: 'bucato', frequency: 'settimanale' },
+  { title: tr('Animali'), icon: 'animali', frequency: 'settimanale' },
 ]
 
 export function Responsabilita() {
@@ -29,11 +30,11 @@ export function Responsabilita() {
   return (
     <>
       <p className="muted small">
-        Ogni compito è una carta con il suo turno. Il turno gira da solo: nessuno deve ricordarlo, nessuno deve discutere di chi tocca.
+        {tr('Ogni compito è una carta con il suo turno. Il turno gira da solo: nessuno deve ricordarlo, nessuno deve discutere di chi tocca.')}
       </p>
-      {list.loading ? <Empty>Carico…</Empty> : active.length === 0 ? (
+      {list.loading ? <Empty>{tr('Carico…')}</Empty> : active.length === 0 ? (
         <Card>
-          <Empty>{isParent ? 'Ancora nessuna responsabilità. Crea la prima, bastano pochi secondi.' : 'I tuoi genitori non hanno ancora creato le responsabilità di casa.'}</Empty>
+          <Empty>{isParent ? tr('Ancora nessuna responsabilità. Crea la prima, bastano pochi secondi.') : tr('I tuoi genitori non hanno ancora creato le responsabilità di casa.')}</Empty>
         </Card>
       ) : (
         <div className="grid">
@@ -44,14 +45,14 @@ export function Responsabilita() {
         </div>
       )}
       {isParent && (
-        <button className="btn primary center" onClick={() => setEditing('new')}><Plus size={18} /> Nuovo turno di casa</button>
+        <button className="btn primary center" onClick={() => setEditing('new')}><Plus size={18} /> {tr('Nuovo turno di casa')}</button>
       )}
       {isParent && archived.length > 0 && (
-        <Card title="In pausa">
+        <Card title={tr('In pausa')}>
           {archived.map((r) => (
             <div className="row" key={r.id}>
               <span className="row-main"><RespIcon id={r.icon} /><span className="row-title">{r.title}</span></span>
-              <button className="btn small ghost" onClick={() => supabase.from('responsibilities').update({ active: true }).eq('id', r.id)}>Riattiva</button>
+              <button className="btn small ghost" onClick={() => supabase.from('responsibilities').update({ active: true }).eq('id', r.id)}>{tr('Riattiva')}</button>
             </div>
           ))}
         </Card>
@@ -91,34 +92,34 @@ function RespCard({ r, done, onEdit, onQueued }: { r: Responsibility; done: Resp
         <h2><RespIcon id={r.icon} /><span>{r.title}</span></h2>
         {isParent && <button className="icon-btn subtle" onClick={onEdit} aria-label={`Modifica ${r.title}`}><Pencil size={18} /></button>}
       </header>
-      <p className="muted small">{r.frequency === 'giornaliera' ? 'Ogni giorno' : 'Ogni settimana'}</p>
+      <p className="muted small">{r.frequency === 'giornaliera' ? tr('Ogni giorno') : tr('Ogni settimana')}</p>
       {turn ? (
         <p className="resp-turn">
-          {r.frequency === 'giornaliera' ? 'Oggi' : 'Questa settimana'}: <Who member={turn} label={isMine ? 'tu' : turn.display_name} />
+          {r.frequency === 'giornaliera' ? tr('Oggi') : tr('Questa settimana')}: <Who member={turn} label={isMine ? 'tu' : turn.display_name} />
         </p>
-      ) : <p className="muted">Nessuno in rotazione.</p>}
-      {next && next.id !== turn?.id && <p className="muted small">Poi tocca a {next.id === me.id ? 'te' : next.display_name}</p>}
+      ) : <p className="muted">{tr('Nessuno in rotazione.')}</p>}
+      {next && next.id !== turn?.id && <p className="muted small">{tr('Poi tocca a')}{' '}{next.id === me.id ? 'te' : next.display_name}</p>}
       <div className="actions">
         {current ? (
           <>
-            <span className="pill pill-calm"><Check size={14} /> Fatto{memberById(current.done_by) && current.done_by !== current.member_id ? ` (segnato da ${memberById(current.done_by)!.display_name})` : ''}</span>
-            {canUndo && <button className="btn small ghost" onClick={undo}><Undo2 size={16} /> Annulla</button>}
+            <span className="pill pill-calm"><Check size={14} /> {tr('Fatto')}{memberById(current.done_by) && current.done_by !== current.member_id ? tr(' (segnato da {0})', memberById(current.done_by)!.display_name) : ''}</span>
+            {canUndo && <button className="btn small ghost" onClick={undo}><Undo2 size={16} /> {tr('Annulla')}</button>}
           </>
         ) : canMark && turn ? (
-          <button className="btn small primary" onClick={mark}><Check size={16} /> Fatto</button>
+          <button className="btn small primary" onClick={mark}><Check size={16} /> {tr('Fatto')}</button>
         ) : null}
       </div>
       <ErrorNote text={err} />
       {history.length > 0 && (
         <p className="muted small">
-          Ultime volte: {history.map((h) => `${memberById(h.member_id)?.display_name ?? '—'} (${shortDate(h.period_start)})`).join(', ')}
+          {tr('Ultime volte:')}{' '}{history.map((h) => `${memberById(h.member_id)?.display_name ?? '—'} (${shortDate(h.period_start)})`).join(', ')}
         </p>
       )}
     </section>
   )
 }
 
-export function RespSheet({ r, onClose, table = 'responsibilities', templates = TEMPLATES, titleNew = 'Nuovo turno di casa' }: {
+export function RespSheet({ r, onClose, table = 'responsibilities', templates = TEMPLATES, titleNew = tr('Nuovo turno di casa') }: {
   r: Responsibility | null; onClose: () => void; table?: string
   templates?: { title: string; icon: string; frequency: Responsibility['frequency'] }[]; titleNew?: string
 }) {
@@ -150,7 +151,7 @@ export function RespSheet({ r, onClose, table = 'responsibilities', templates = 
     onClose()
   }
   async function remove() {
-    if (r && window.confirm(`Eliminare "${r.title}" e il suo storico?`)) {
+    if (r && window.confirm(tr('Eliminare "{0}" e il suo storico?', r.title))) {
       await supabase.from(table).delete().eq('id', r.id)
       onClose()
     }
@@ -160,29 +161,29 @@ export function RespSheet({ r, onClose, table = 'responsibilities', templates = 
     <Sheet title={r ? `Modifica: ${r.title}` : titleNew} onClose={onClose}>
       <form className="form" onSubmit={save}>
         {!r && (
-          <div className="chips" aria-label="Idee veloci">
+          <div className="chips" aria-label={tr('Idee veloci')}>
             {templates.map((t) => (
               <button type="button" key={t.title} className="chip"
                 onClick={() => { setTitle(t.title); setIcon(t.icon); setFrequency(t.frequency) }}>{t.title}</button>
             ))}
           </div>
         )}
-        <label>Cosa
-          <input required maxLength={60} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Es. Lavastoviglie" />
+        <label>{tr('Cosa')}
+          <input required maxLength={60} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={tr('Es. Lavastoviglie')} />
         </label>
-        <div className="field">Simbolo
-          <div className="icon-pick" role="radiogroup" aria-label="Simbolo">
+        <div className="field">{tr('Simbolo')}
+          <div className="icon-pick" role="radiogroup" aria-label={tr('Simbolo')}>
             {RESP_ICONS.map((i) => (
               <button type="button" key={i.id} role="radio" aria-checked={icon === i.id} aria-label={i.label}
                 className={icon === i.id ? 'on' : ''} onClick={() => setIcon(i.id)}><RespIcon id={i.id} /></button>
             ))}
           </div>
         </div>
-        <div className="field">Ogni quanto cambia il turno
-          <Segmented label="Frequenza" value={frequency} onChange={setFrequency}
-            options={[{ id: 'giornaliera', label: 'Ogni giorno' }, { id: 'settimanale', label: 'Ogni settimana' }]} />
+        <div className="field">{tr('Ogni quanto cambia il turno')}
+          <Segmented label={tr('Frequenza')} value={frequency} onChange={setFrequency}
+            options={[{ id: 'giornaliera', label: tr('Ogni giorno') }, { id: 'settimanale', label: tr('Ogni settimana') }]} />
         </div>
-        <div className="field">Chi fa parte del turno
+        <div className="field">{tr('Chi fa parte del turno')}
           {members.map((m) => (
             <label className="check" key={m.id}>
               <input type="checkbox" checked={rotation.includes(m.id)} onChange={() => toggle(m.id)} />
@@ -191,26 +192,26 @@ export function RespSheet({ r, onClose, table = 'responsibilities', templates = 
           ))}
         </div>
         {rotation.length > 1 && (
-          <div className="field">Ordine dei turni
+          <div className="field">{tr('Ordine dei turni')}
             <ol className="rotation">
               {rotation.map((id, i) => (
                 <li key={id}>
                   <Who member={members.find((m) => m.id === id)} />
-                  {i > 0 && <button type="button" className="link" onClick={() => move(i)}>sposta su</button>}
+                  {i > 0 && <button type="button" className="link" onClick={() => move(i)}>{tr('sposta su')}</button>}
                 </li>
               ))}
             </ol>
           </div>
         )}
-        <label>Il primo turno parte da
+        <label>{tr('Il primo turno parte da')}
           <input type="date" required value={start} onChange={(e) => setStart(e.target.value)} />
         </label>
         <ErrorNote text={err} />
-        <button className="btn primary" disabled={busy}>{busy ? 'Salvo…' : 'Salva'}</button>
+        <button className="btn primary" disabled={busy}>{busy ? tr('Salvo…') : tr('Salva')}</button>
         {r && (
           <div className="actions">
-            <button type="button" className="btn ghost small" onClick={pause}>Metti in pausa</button>
-            <button type="button" className="btn ghost small" onClick={remove}>Elimina</button>
+            <button type="button" className="btn ghost small" onClick={pause}>{tr('Metti in pausa')}</button>
+            <button type="button" className="btn ghost small" onClick={remove}>{tr('Elimina')}</button>
           </div>
         )}
       </form>
