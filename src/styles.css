@@ -70,7 +70,8 @@ main { max-width: 980px; margin: 0 auto; padding: 18px 14px; }
 .row-main { display: flex; align-items: flex-start; gap: 10px; flex: 1; min-width: 0; cursor: pointer; }
 .row-main input[type=checkbox] { width: 22px; height: 22px; margin-top: 1px; accent-color: var(--pink); flex: none; }
 .row-text { display: flex; flex-direction: column; min-width: 0; }
-.row-title { font-weight: 650; display: inline-flex; align-items: center; gap: 6px; overflow-wrap: anywhere; }
+.row-title { font-weight: 650; display: inline-flex; align-items: center; gap: 6px; overflow-wrap: break-word; }
+.row-title svg { flex: none; }
 .row-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; color: var(--muted); font-size: 0.85rem; }
 .row-side { display: flex; align-items: center; gap: 8px; flex: none; }
 .is-done .row-title { text-decoration: line-through; color: var(--muted); }
@@ -172,11 +173,13 @@ blockquote { margin: 6px 0; padding: 8px 12px; background: #fff; border-left: 4p
 /* Barra famiglia sempre visibile */
 .familybar { position: sticky; top: 0; z-index: 15; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; background: rgba(255, 248, 240, 0.94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
 .familybar-btn { display: flex; align-items: center; gap: 10px; border: 0; background: none; cursor: pointer; padding: 0; min-width: 0; }
-.familybar-name { font-weight: 800; font-size: 1.05rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.familybar-title { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; text-align: left; }
+.familybar-name { font-weight: 800; font-size: 1.05rem; line-height: 1.2; overflow-wrap: break-word; }
 .familybar-people { display: flex; }
 .familybar-people .avatar { margin-left: -6px; border: 2px solid var(--bg); }
 .familybar-people .avatar:first-child { margin-left: 0; }
-.familybar-me { color: var(--muted); font-size: 0.82rem; white-space: nowrap; }
+.familybar-me { color: var(--muted); font-size: 0.82rem; text-align: right; flex: none; max-width: 34%; }
+@media (max-width: 380px) { .familybar-me { display: none; } }
 .avatar.sm { width: 26px; height: 26px; font-size: 0.75rem; }
 
 /* Configurazione guidata */

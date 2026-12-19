@@ -148,8 +148,10 @@ function Signed({ userId, inviteCode, prefs, setPrefs }: { userId: string; invit
         <div className="app">
           <header className="familybar">
             <button className="familybar-btn" onClick={() => go('famiglia')} aria-label={`Famiglia ${family.name}: apri`}>
-              <span className="familybar-name">{family.name}</span>
-              <span className="familybar-hint">Famiglia ›</span>
+              <span className="familybar-title">
+                <span className="familybar-name">{family.name}</span>
+                <span className="familybar-hint">Famiglia e impostazioni ›</span>
+              </span>
               <span className="familybar-people" aria-hidden>
                 {members.map((m) => (
                   <i key={m.id} className="avatar sm" style={{ background: m.color }} title={m.display_name}>{m.display_name.slice(0, 1).toUpperCase()}</i>

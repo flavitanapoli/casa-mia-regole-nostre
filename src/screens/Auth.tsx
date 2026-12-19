@@ -90,7 +90,9 @@ export function Auth({ initialMode = 'login', inviteCode }: { initialMode?: Mode
         <div className="auth-links">
           {mode !== 'login' && mode !== 'newpass' && <button type="button" className="link" onClick={() => setMode('login')}>Ho già un account</button>}
           {mode === 'login' && <button type="button" className="link" onClick={() => setMode('signup')}>Crea un account</button>}
-          {mode === 'login' && <button type="button" className="link" onClick={() => setMode('reset')}>Password dimenticata?</button>}
+          {/* Periodo di prova senza servizio email proprio: il recupero via email non arriva ai tester.
+              Quando ci sarà l'SMTP, rimettere: <button className="link" onClick={() => setMode('reset')}>Password dimenticata?</button> */}
+          {mode === 'login' && <p className="muted small">Hai dimenticato la password? Scrivi a Flavia.</p>}
         </div>
       </form>
       <p className="privacy-note">Niente pubblicità, niente vendita di dati, niente posizione. I dati della tua famiglia li vede solo la tua famiglia.</p>
