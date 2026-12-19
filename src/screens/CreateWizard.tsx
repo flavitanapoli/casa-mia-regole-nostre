@@ -7,7 +7,7 @@ import { ArrowLeft, Check, Copy, Share2, MessageCircle } from 'lucide-react'
 import { supabase, errorText } from '../lib/supabase'
 import { MEMBER_COLORS } from '../lib/types'
 import { ErrorNote } from '../components/ui'
-import { SECTIONS, DEFAULT_SECTIONS, type SectionId } from '../lib/sections'
+import { SECTIONS, defaultSectionsFor, type SectionId } from '../lib/sections'
 import { APP_PROMISE } from '../config'
 import { tr } from '../lib/i18n'
 
@@ -32,7 +32,7 @@ export function CreateWizard({ onDone, onBack }: { onDone: () => void; onBack: (
   const [inviteName, setInviteName] = useState('')
   const [inviteRole, setInviteRole] = useState<'teen' | 'parent'>('teen')
   const [chosen, setChosen] = useState<number[]>([])
-  const [sections, setSections] = useState<SectionId[]>(DEFAULT_SECTIONS)
+  const [sections, setSections] = useState<SectionId[]>(() => defaultSectionsFor(lang === 'es' ? 'AR' : 'IT'))
   const [err, setErr] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
@@ -106,7 +106,7 @@ export function CreateWizard({ onDone, onBack }: { onDone: () => void; onBack: (
             <p className="muted">{tr('È il nome che vedrete tutti in cima all\'app.')}</p>
             <input autoFocus required maxLength={60} placeholder={tr('Es. Casa Rossi')} value={family} onChange={(e) => setFamily(e.target.value)} />
             <p className="field-title">{tr('Dove vivete?')}</p>
-            <Segmented label={tr('Dove vivete?')} value={country} onChange={setCountry} options={COUNTRIES.map((c) => ({ id: c.id, label: c.label }))} />
+            <Segmented label={tr('Dove vivete?')} value={country} onChange={(c) => { setCountry(c); setSections(defaultSectionsFor(c)) }} options={COUNTRIES.map((c) => ({ id: c.id, label: c.label }))} />
             <p className="muted small">{tr('Serve per la moneta e per l\'ora dei promemoria.')}</p>
             <button className="btn primary">{tr('Avanti')}</button>
           </form>

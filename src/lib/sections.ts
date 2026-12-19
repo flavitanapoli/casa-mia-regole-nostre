@@ -23,6 +23,10 @@ export const SECTIONS: { id: SectionId; title: string; text: string; under?: Sec
 /** Uguale al valore di partenza nel database (migrazione 0008). */
 export const DEFAULT_SECTIONS: SectionId[] = ['spesa', 'turni', 'serata', 'soldi', 'regole']
 
+/** In Argentina la paghetta fissa è rara (Flavita, 19/12): Soldi parte spenta, si può accendere. */
+export const defaultSectionsFor = (country: 'IT' | 'AR'): SectionId[] =>
+  country === 'AR' ? DEFAULT_SECTIONS.filter((s) => s !== 'soldi') : DEFAULT_SECTIONS
+
 const HIDDEN: SectionId[] = ['riordino']
 const SCHOOL_KINDS = ['verifica', 'studio', 'materiale']
 
