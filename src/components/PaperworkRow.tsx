@@ -1,4 +1,5 @@
-import { PenLine, Euro, Trash2 } from 'lucide-react'
+import { PenLine, Euro, DollarSign, Trash2 } from 'lucide-react'
+import { getCurrency } from '../lib/dates'
 import { supabase } from '../lib/supabase'
 import { useFamily } from '../lib/family'
 import { euro } from '../lib/dates'
@@ -21,7 +22,7 @@ export function PaperworkRow({ p }: { p: Paperwork }) {
         <input type="checkbox" checked={Boolean(p.done_at)} disabled={!isParent} onChange={toggle}
           aria-label={p.done_at ? tr('Segna come da fare') : tr('Segna come fatto')} />
         <span className="row-title">
-          {p.kind === 'firma' ? <PenLine size={16} aria-hidden /> : <Euro size={16} aria-hidden />} {p.title}
+          {p.kind === 'firma' ? <PenLine size={16} aria-hidden /> : (getCurrency() === 'ARS' ? <DollarSign size={16} aria-hidden /> : <Euro size={16} aria-hidden />)} {p.title}
         </span>
       </label>
       <div className="row-under">

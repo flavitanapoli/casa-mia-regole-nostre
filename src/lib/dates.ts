@@ -76,8 +76,15 @@ let currency: Currency = 'EUR'
 export function setCurrency(c: string | null | undefined) { currency = c === 'ARS' ? 'ARS' : 'EUR'; setMoneySymbol(currency === 'ARS' ? '$' : '€') }
 export function getCurrency(): Currency { return currency }
 export const currencySymbol = () => (currency === 'ARS' ? '$' : '€')
-/** Gli importi d'esempio sono pensati in euro: in pesos si moltiplicano (stima grossolana, solo per i suggerimenti). */
-export const exampleAmount = (eur: number) => String(currency === 'ARS' ? eur * 1000 : eur)
+/** Gli importi d'esempio sono pensati in euro. In pesos: circa 1.800 pesos per euro (Flavita, 19/12/2026),
+ *  arrotondati a due cifre significative perché sembrino cifre vere (48 € → 86.000). Solo per i suggerimenti. */
+export const ARS_PER_EUR = 1800
+export const exampleAmount = (eur: number) => {
+  if (currency !== 'ARS') return String(eur)
+  const v = eur * ARS_PER_EUR
+  const step = 10 ** Math.max(0, Math.floor(Math.log10(v)) - 1)
+  return new Intl.NumberFormat('es-AR').format(Math.round(v / step) * step)
+}
 
 /** Importo nella moneta della famiglia (il nome resta "euro" per non toccare tutto il codice). */
 export function euro(cents: number | null): string {
