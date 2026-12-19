@@ -280,3 +280,6 @@ a.btn { text-decoration: none; }
 .empty-art { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; padding: 8px 4px 16px; }
 .empty-art img { width: 100%; max-width: 340px; height: auto; mix-blend-mode: multiply; }
 .empty-art p { color: var(--muted); max-width: 34ch; }
+.brand-art { width: 100%; max-width: 300px; height: auto; margin: 4px auto 0; display: block; mix-blend-mode: multiply; }
+.empty-art img, .brand-art { -webkit-mask-image: radial-gradient(ellipse 70% 70% at center, #000 62%, transparent 100%); mask-image: radial-gradient(ellipse 70% 70% at center, #000 62%, transparent 100%); }
+.auth .brand-art { max-width: 230px; }

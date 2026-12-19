@@ -43,7 +43,10 @@ export function Riordino() {
       )}
 
       {tasks.loading ? <Empty>Carico…</Empty> : active.length === 0 ? (
-        <Card><Empty>{isParent ? 'Ancora nessun compito lampo. Creane uno: per esempio "Cucina in ordine dopo cena".' : 'I tuoi genitori non hanno ancora creato i compiti del riordino lampo.'}</Empty></Card>
+        <div className="empty-art">
+          <img src="/illustrazioni/riordino.webp" alt="" width={720} height={276} />
+          <p>{isParent ? 'Ancora nessun compito lampo. Creane uno qui sotto: per esempio «Cucina in ordine dopo cena».' : 'I tuoi genitori non hanno ancora creato i compiti del riordino lampo.'}</p>
+        </div>
       ) : active.map((t) => (
         <TaskCard key={t.id} task={t} runs={runs.rows.filter((r) => r.task_id === t.id)} onEdit={() => setEditing(t)} />
       ))}

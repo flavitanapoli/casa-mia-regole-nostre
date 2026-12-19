@@ -73,7 +73,12 @@ export function Spesa({ embedded = false }: { embedded?: boolean }) {
         <ErrorNote text={err} />
       </Card>
 
-      {list.loading ? <Empty>Carico…</Empty> : list.rows.length === 0 ? <Empty>La lista è vuota. Chiunque in famiglia può aggiungere.</Empty> : (
+      {list.loading ? <Empty>Carico…</Empty> : list.rows.length === 0 ? (
+        <div className="empty-art">
+          <img src="/illustrazioni/spesa.webp" alt="" width={720} height={354} />
+          <p>La lista è vuota. Chiunque in famiglia può aggiungere: chi va a fare la spesa spunta.</p>
+        </div>
+      ) : (
         <div className="grid">
           {DEPARTMENTS.map((d) => {
             const items = list.rows.filter((r) => r.department === d.id)

@@ -65,6 +65,7 @@ export function Auth({ initialMode = 'login', inviteCode }: { initialMode?: Mode
         <h1>{APP_NAME}</h1>
         <p className="subtitle">{APP_SUBTITLE}</p>
         <p>{APP_TAGLINE}</p>
+        <img className="brand-art" src="/illustrazioni/benvenuto.webp" alt="" width={720} height={535} />
       </div>
       <form className="card form" onSubmit={submit}>
         <h2>{titles[mode]}</h2>
