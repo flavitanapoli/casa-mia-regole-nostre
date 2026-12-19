@@ -3,12 +3,14 @@ import { ArrowLeft, Check, Copy, Share2, MessageCircle } from 'lucide-react'
 import { supabase, errorText } from '../lib/supabase'
 import { MEMBER_COLORS } from '../lib/types'
 import { ErrorNote } from '../components/ui'
+import { SECTIONS, DEFAULT_SECTIONS, type SectionId } from '../lib/sections'
+import { APP_PROMISE } from '../config'
 
 const TEMPLATES = [
-  { title: 'Telefono fuori dalla camera di notte', what: 'Dalle 22:30 i telefoni si ricaricano in cucina. Vale per tutti, genitori compresi.', why: 'Si dorme meglio e nessuno resta sveglio a scrollare.', consequences: 'Se capita, il giorno dopo il telefono resta in cucina un\u2019ora in più.' },
-  { title: 'Rientro del sabato sera', what: 'Si concorda l\u2019orario prima di uscire. Se si fa tardi, si avvisa prima, non dopo.', why: 'Non è controllo: è sapere che stai bene.', consequences: 'Se non avvisi, la volta dopo l\u2019orario si anticipa di mezz\u2019ora.' },
-  { title: 'A tavola niente telefoni', what: 'Durante i pasti i telefoni stanno lontani dal tavolo, per tutti.', why: '20 minuti al giorno per parlarci davvero.', consequences: 'Chi lo usa sparecchia da solo.' },
-  { title: 'Camera in ordine entro domenica', what: 'Ognuno sistema la propria camera e il proprio bucato entro domenica sera.', why: 'Nessuno deve fare da maggiordomo agli altri.', consequences: 'Si rimanda l\u2019uscita finché non è fatto.' },
+  { title: 'Telefono fuori dalla camera di notte', what: 'Dalle 22:30 i telefoni si ricaricano in cucina. Vale per tutti, genitori compresi.', why: 'Si dorme meglio e nessuno resta sveglio a scrollare.' },
+  { title: 'Rientro del sabato sera', what: 'Si decide l\u2019orario prima di uscire. Se si fa tardi, si avvisa prima, non dopo.', why: 'Non è controllo: è sapere che stai bene.' },
+  { title: 'A tavola niente telefoni', what: 'Durante i pasti i telefoni stanno lontani dal tavolo, per tutti.', why: '20 minuti al giorno per parlarci davvero.' },
+  { title: 'Camera in ordine entro domenica', what: 'Ognuno sistema la propria camera e il proprio bucato entro domenica sera.', why: 'Nessuno deve fare da maggiordomo agli altri.' },
 ]
 
 type Invite = { name: string; role: 'teen' | 'parent'; code?: string }
@@ -24,10 +26,11 @@ export function CreateWizard({ onDone, onBack }: { onDone: () => void; onBack: (
   const [inviteName, setInviteName] = useState('')
   const [inviteRole, setInviteRole] = useState<'teen' | 'parent'>('teen')
   const [chosen, setChosen] = useState<number[]>([])
+  const [sections, setSections] = useState<SectionId[]>(DEFAULT_SECTIONS)
   const [err, setErr] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
-  const total = 5
+  const total = sections.includes('regole') ? 6 : 5
   const next = () => { setErr(null); setStep((s) => s + 1) }
   const back = () => { setErr(null); if (step === 1) onBack(); else if (step <= 3) setStep((s) => s - 1) }
 
@@ -53,9 +56,17 @@ export function CreateWizard({ onDone, onBack }: { onDone: () => void; onBack: (
     setInviteName('')
   }
 
+  async function saveSections() {
+    setErr(null); setBusy(true)
+    const { error } = await supabase.rpc('set_family_sections', { p_sections: sections })
+    setBusy(false)
+    if (error) return setErr(errorText(error))
+    if (sections.includes('regole')) next(); else void finish()
+  }
+
   async function finish() {
     setErr(null); setBusy(true)
-    if (chosen.length) {
+    if (chosen.length && sections.includes('regole')) {
       const { error } = await supabase.from('agreements').insert(chosen.map((i) => TEMPLATES[i]))
       if (error) { setBusy(false); return setErr(errorText(error)) }
     }
@@ -66,7 +77,7 @@ export function CreateWizard({ onDone, onBack }: { onDone: () => void; onBack: (
 
   const link = (code: string) => `${window.location.origin}/?invito=${code}`
   const message = (i: Invite) =>
-    `Ciao ${i.name}! Ti ho aggiunto alla nostra famiglia su Accordia, l'app per scadenze, spesa e accordi di casa. Apri questo link e crea il tuo account: ${link(i.code!)}\nIl codice vale 7 giorni e funziona una volta sola.`
+    `Ciao ${i.name}! Ti ho aggiunto alla nostra famiglia su Accordia, l'app per scadenze, spesa e regole di casa. Apri questo link e crea il tuo account: ${link(i.code!)}\nIl codice vale 7 giorni e funziona una volta sola.`
 
   return (
     <div className="auth wizard">
@@ -107,7 +118,7 @@ export function CreateWizard({ onDone, onBack }: { onDone: () => void; onBack: (
         {step === 3 && (
           <form className="form" onSubmit={(e) => { e.preventDefault(); void createFamily() }}>
             <h2>Scegli il PIN dei genitori</h2>
-            <p className="muted">4 cifre, solo per voi genitori. Lo chiede l'app quando inviti qualcuno o cambi un accordo, così un figlio con il tuo telefono in mano non può farlo.</p>
+            <p className="muted">4 cifre, solo per voi genitori. Lo chiede l'app quando inviti qualcuno o cambi una regola, così un figlio con il tuo telefono in mano non può farlo.</p>
             <input autoFocus inputMode="numeric" autoComplete="off" maxLength={6} className="pin-input" aria-label="PIN"
               value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} />
             <label>Ripetilo
@@ -152,8 +163,30 @@ export function CreateWizard({ onDone, onBack }: { onDone: () => void; onBack: (
 
         {step === 5 && (
           <div className="form">
-            <h2>Il vostro primo accordo</h2>
-            <p className="muted">Sceglietene uno da cui partire: dopo potrete cambiarlo insieme. Ogni accordo dice cosa, perché e cosa succede se non va.</p>
+            <h2>Cosa vi serve?</h2>
+            <p className="muted">Accendete solo quello che userete davvero: il resto non compare. Potrete cambiare idea quando volete, da Famiglia e impostazioni.</p>
+            <div className="switches">
+              {SECTIONS.map((s) => {
+                const on = sections.includes(s.id)
+                return (
+                  <label key={s.id} className={`switch-row ${on ? 'is-on' : ''}`}>
+                    <span className="row-text"><span className="row-title">{s.title}</span><span className="row-meta">{s.text}</span></span>
+                    <input type="checkbox" role="switch" className="switch" checked={on}
+                      onChange={() => setSections(on ? sections.filter((x) => x !== s.id) : [...sections, s.id])} />
+                  </label>
+                )
+              })}
+            </div>
+            <p className="promise">{APP_PROMISE}</p>
+            <ErrorNote text={err} />
+            <button className="btn primary" disabled={busy} onClick={saveSections}>{busy ? 'Salvo…' : 'Avanti'}</button>
+          </div>
+        )}
+
+        {step === 6 && (
+          <div className="form">
+            <h2>Le prime regole della casa</h2>
+            <p className="muted">Sceglietene qualcuna da cui partire, se volete: dopo potrete cambiarle. Se ne parla a voce, qui si scrive solo quello che avete deciso.</p>
             <div className="templates">
               {TEMPLATES.map((t, i) => {
                 const on = chosen.includes(i)

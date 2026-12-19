@@ -3,6 +3,7 @@ import { supabase, errorText } from '../lib/supabase'
 import { useFamily } from '../lib/family'
 import { today } from '../lib/dates'
 import type { AgendaKind } from '../lib/types'
+import { useSections } from '../lib/sections'
 import { ErrorNote, Segmented, Sheet } from './ui'
 
 type What = AgendaKind | 'firma' | 'pagamento'
@@ -10,7 +11,8 @@ type What = AgendaKind | 'firma' | 'pagamento'
 /** "Aggiungi": genitori inseriscono per tutti; ragazzi solo cose proprie. */
 export function AddSheet({ onClose, defaultDay }: { onClose: () => void; defaultDay?: string }) {
   const { me, members, isParent } = useFamily()
-  const [what, setWhat] = useState<What>(isParent ? 'impegno' : 'verifica')
+  const { has } = useSections()
+  const [what, setWhat] = useState<What>(isParent || !has('scuola') ? 'impegno' : 'verifica')
   const [title, setTitle] = useState('')
   const [day, setDay] = useState(defaultDay ?? today())
   const [time, setTime] = useState('')
@@ -24,7 +26,7 @@ export function AddSheet({ onClose, defaultDay }: { onClose: () => void; default
   const paper = what === 'firma' || what === 'pagamento'
   const kinds: { id: What; label: string }[] = [
     { id: 'impegno', label: 'Impegno' },
-    { id: 'verifica', label: 'Verifica' },
+    ...(has('scuola') ? [{ id: 'verifica' as What, label: 'Verifica' }] : []),
     { id: 'scadenza', label: 'Scadenza' },
     ...(isParent ? [{ id: 'firma' as What, label: 'Da firmare' }, { id: 'pagamento' as What, label: 'Da pagare' }] : []),
   ]

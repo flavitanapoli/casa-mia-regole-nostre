@@ -82,7 +82,7 @@ function PinSheet({ hasPin, onDone }: { hasPin: boolean; onDone: (ok: boolean) =
       <form onSubmit={submit} className="form">
         <p className="muted"><Lock size={16} /> {hasPin
           ? 'Inserisci il PIN. Resta sbloccata per 10 minuti su questo account.'
-          : 'Serve per inviti, accordi e rimozione membri. Non condividerlo con i ragazzi.'}</p>
+          : 'Serve per inviti, regole della casa e rimozione membri. Non condividerlo con i ragazzi.'}</p>
         <label>PIN
           <input inputMode="numeric" autoComplete="off" pattern="\d*" maxLength={6} value={pin}
             onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} className="pin-input" />

@@ -5,11 +5,13 @@ import { addDays, dayColor, iso, monthName, parseDay, startOfWeek, today, weekda
 import type { AgendaItem, Paperwork } from '../lib/types'
 import { Segmented } from '../components/ui'
 import { AgendaRow } from '../components/AgendaRow'
+import { useSections } from '../lib/sections'
 import { AddSheet } from '../components/AddSheet'
 
 export function Settimana() {
   const { family, memberById } = useFamily()
   const agenda = useLive<AgendaItem>('agenda_items', family.id, [{ column: 'day' }, { column: 'at_time' }])
+  const { showKind } = useSections()
   const paper = useLive<Paperwork>('paperwork', family.id, [{ column: 'due_on' }])
   const [view, setView] = useState<'week' | 'month'>('week')
   const [anchor, setAnchor] = useState(() => new Date())
@@ -19,9 +21,9 @@ export function Settimana() {
 
   const byDay = useMemo(() => {
     const m = new Map<string, AgendaItem[]>()
-    for (const i of agenda.rows) m.set(i.day, [...(m.get(i.day) ?? []), i])
+    for (const i of agenda.rows) if (showKind(i.kind)) m.set(i.day, [...(m.get(i.day) ?? []), i])
     return m
-  }, [agenda.rows])
+  }, [agenda.rows, showKind])
   const paperByDay = useMemo(() => {
     const m = new Map<string, Paperwork[]>()
     for (const p of paper.rows) if (p.due_on && !p.done_at) m.set(p.due_on, [...(m.get(p.due_on) ?? []), p])

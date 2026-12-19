@@ -6,6 +6,7 @@ import { Riordino } from './casa/Riordino'
 import { Menu } from './casa/Menu'
 import { Serata } from './casa/Serata'
 import { Spesa } from './Spesa'
+import { useSections } from '../lib/sections'
 
 export type CasaView = 'home' | 'turni' | 'riordino' | 'menu' | 'spesa' | 'serata'
 
@@ -19,15 +20,19 @@ const TILES: { id: Exclude<CasaView, 'home'>; title: string; text: string; icon:
 
 /** Casa: una pagina di partenza con riquadri grandi, poi ogni sezione con il pulsante per tornare indietro. */
 export function Casa({ initial = 'home' }: { initial?: CasaView }) {
-  const [view, setView] = useState<CasaView>(initial)
-  const tile = TILES.find((t) => t.id === view)
+  const { has } = useSections()
+  const tiles = TILES.filter((t) => has(t.id))
+  // Con una sola sezione accesa si entra direttamente, senza pagina di partenza.
+  const only = tiles.length === 1 ? tiles[0].id : null
+  const [view, setView] = useState<CasaView>(only ?? initial)
+  const tile = tiles.find((t) => t.id === view)
 
   if (!tile) {
     return (
       <div className="screen">
         <h1 className="title-row"><House size={26} /> Casa</h1>
         <div className="tiles">
-          {TILES.map((t) => (
+          {tiles.map((t) => (
             <button key={t.id} className="tile" style={{ background: t.color }} onClick={() => { setView(t.id); window.scrollTo(0, 0) }}>
               <span className="tile-icon" aria-hidden>{t.icon}</span>
               <span className="tile-title">{t.title}</span>
@@ -41,7 +46,7 @@ export function Casa({ initial = 'home' }: { initial?: CasaView }) {
 
   return (
     <div className="screen">
-      <button className="back" onClick={() => setView('home')}><ChevronLeft size={20} /> Casa</button>
+      {!only && <button className="back" onClick={() => setView('home')}><ChevronLeft size={20} /> Casa</button>}
       <h1 className="title-row">{tile.title}</h1>
       {view === 'turni' && <Responsabilita />}
       {view === 'riordino' && <Riordino />}

@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Handshake, MessageCircle, History, Pencil, Plus, Archive } from 'lucide-react'
+import { ScrollText, MessageCircle, History, Pencil, Plus, Archive } from 'lucide-react'
+import { useSections } from '../lib/sections'
 import { supabase, errorText } from '../lib/supabase'
 import { useFamily, useLive } from '../lib/family'
 import { hoursLeft, shortDate, daysFromToday } from '../lib/dates'
@@ -9,6 +10,8 @@ import { useParentArea } from '../components/ParentArea'
 
 export function Accordi() {
   const { family, isParent } = useFamily()
+  // Le proposte dei ragazzi ("Parliamone") sono una sezione a parte, spenta di partenza: il codice resta, si vede solo se accesa.
+  const talkOn = useSections().has('parliamone')
   const agreements = useLive<Agreement>('agreements', family.id, [{ column: 'created_at' }])
   const proposals = useLive<Proposal>('agreement_proposals', family.id, [{ column: 'created_at', ascending: false }])
   const { requireUnlock } = useParentArea()
@@ -19,7 +22,7 @@ export function Accordi() {
 
   const active = agreements.rows.filter((a) => a.status === 'attivo')
   const archived = agreements.rows.filter((a) => a.status === 'archiviato')
-  const open = proposals.rows.filter((p) => p.status === 'aperta')
+  const open = talkOn ? proposals.rows.filter((p) => p.status === 'aperta') : []
 
   async function edit(a: Agreement | 'new') {
     if (await requireUnlock()) setEditing(a)
@@ -28,12 +31,12 @@ export function Accordi() {
   return (
     <div className="screen">
       <header className="screen-head">
-        <h1><Handshake size={26} /> Accordi</h1>
+        <h1><ScrollText size={26} /> Regole della casa</h1>
         {isParent
-          ? <button className="btn primary" onClick={() => edit('new')}><Plus size={18} /> Nuovo accordo</button>
-          : <button className="btn" onClick={() => setTalk('new')}><MessageCircle size={18} /> Proponi un accordo</button>}
+          ? <button className="btn primary" onClick={() => edit('new')}><Plus size={18} /> Nuova regola</button>
+          : talkOn && <button className="btn" onClick={() => setTalk('new')}><MessageCircle size={18} /> Proponi una regola</button>}
       </header>
-      <p className="muted">Cosa, perché e cosa succede se non va. Ogni accordo ha una data in cui lo si rivede insieme: le libertà crescono con la fiducia.</p>
+      <p className="muted">Le regole di casa, scritte in un posto solo così nessuno può dire «non lo sapevo». Se ne parla a voce, insieme: qui si scrive solo quello che avete deciso.</p>
 
       {open.length > 0 && (
         <Card title={isParent ? 'Proposte da rispondere' : 'Le tue proposte in attesa'} icon={<MessageCircle size={20} />} className="card-accent">
@@ -44,21 +47,21 @@ export function Accordi() {
       {agreements.loading ? <Empty>Carico…</Empty> : active.length === 0 ? (
         <div className="empty-art">
           <img src="/illustrazioni/bacheca.webp" alt="" width={720} height={449} />
-          <p>{isParent ? 'Ancora nessun accordo. Parlatene insieme, a voce, poi salvatelo qui: si parte anche da un esempio.' : 'Ancora nessun accordo. Se hai un\u2019idea, premi «Proponi un accordo» qui sopra.'}</p>
-          {isParent && <button className="btn primary" onClick={() => edit('new')}><Plus size={18} /> Scrivi il primo accordo</button>}
+          <p>{isParent ? 'Ancora nessuna regola. Parlatene insieme, a voce, poi scrivetela qui: si può partire da un esempio.' : 'Ancora nessuna regola scritta.'}</p>
+          {isParent && <button className="btn primary" onClick={() => edit('new')}><Plus size={18} /> Scrivi la prima regola</button>}
         </div>
       ) : (
         <div className="grid">
           {active.map((a) => (
             <AgreementCard key={a.id} a={a}
               onEdit={isParent ? () => edit(a) : undefined}
-              onTalk={() => setTalk(a)}
+              onTalk={talkOn ? () => setTalk(a) : undefined}
               onHistory={a.version > 1 ? () => setHistory(a) : undefined} />
           ))}
         </div>
       )}
 
-      {!isParent && proposals.rows.filter((p) => p.status !== 'aperta').length > 0 && (
+      {talkOn && !isParent && proposals.rows.filter((p) => p.status !== 'aperta').length > 0 && (
         <Card title="Risposte ricevute">
           {proposals.rows.filter((p) => p.status !== 'aperta').map((p) => <ProposalRow key={p.id} p={p} agreements={agreements.rows} />)}
         </Card>
@@ -66,7 +69,7 @@ export function Accordi() {
 
       {archived.length > 0 && (
         <button className="link center" onClick={() => setShowArchived(!showArchived)}>
-          {showArchived ? 'Nascondi' : 'Mostra'} accordi archiviati ({archived.length})
+          {showArchived ? 'Nascondi' : 'Mostra'} regole archiviate ({archived.length})
         </button>
       )}
       {showArchived && <div className="grid">{archived.map((a) => <AgreementCard key={a.id} a={a} onHistory={() => setHistory(a)} />)}</div>}
@@ -87,12 +90,12 @@ function AgreementCard({ a, onEdit, onTalk, onHistory }: { a: Agreement; onEdit?
         <h2>{a.title}</h2>
         {a.review_on && <span className={`pill ${review != null && review <= 7 ? 'pill-soon' : 'pill-calm'}`}>revisione {shortDate(a.review_on)}</span>}
       </header>
-      <p className="muted small"><Who member={memberById(a.concerns_member_id)} label={a.concerns_member_id ? `Per ${memberById(a.concerns_member_id)?.display_name}` : 'Vale per tutti'} /> · versione {a.version}</p>
-      {a.what && <p><b>Cosa:</b> {a.what}</p>}
-      {a.why && <p><b>Perché:</b> {a.why}</p>}
+      <p className="muted small"><Who member={memberById(a.concerns_member_id)} label={a.concerns_member_id ? `Per ${memberById(a.concerns_member_id)?.display_name}` : 'Vale per tutti'} /></p>
+      {a.what && <p>{a.what}</p>}
+      {a.why && <p className="muted"><b>Perché:</b> {a.why}</p>}
       {a.consequences && <p><b>Se non va:</b> {a.consequences}</p>}
       <div className="actions">
-        {onTalk && a.status === 'attivo' && !isParent && <button className="btn small" onClick={onTalk}><MessageCircle size={16} /> Parliamone</button>}
+        {onTalk && a.status === 'attivo' && !isParent && <button className="btn small" onClick={onTalk}><MessageCircle size={16} /> Proponi un cambio</button>}
         {onEdit && <button className="btn small ghost" onClick={onEdit}><Pencil size={16} /> Modifica</button>}
         {onHistory && <button className="btn small ghost" onClick={onHistory}><History size={16} /> Storico</button>}
       </div>
@@ -101,10 +104,10 @@ function AgreementCard({ a, onEdit, onTalk, onHistory }: { a: Agreement; onEdit?
 }
 
 const EXAMPLES = [
-  { title: 'Telefono fuori dalla camera di notte', what: 'Dalle 22:30 il telefono si ricarica in cucina, fino alla mattina.', why: 'Si dorme meglio e la mattina si parte più sereni.', consequences: 'Se salta, la sera dopo il telefono va in cucina alle 21:30.' },
-  { title: 'Rientro il sabato sera', what: 'Il sabato si rientra entro mezzanotte. Se si fa tardi, un messaggio prima delle 23:30.', why: 'Per stare tranquilli, non per controllare.', consequences: 'Se manca il messaggio, il sabato dopo si rientra alle 23.' },
-  { title: 'Videogiochi nei giorni di scuola', what: 'Dal lunedì al venerdì si gioca dopo i compiti, al massimo un\u2019ora e mezza.', why: 'Prima il dovere, poi il gioco: senza discussioni ogni sera.', consequences: 'Se si sfora, il giorno dopo niente videogiochi.' },
-  { title: 'Telefoni a tavola', what: 'A pranzo e a cena i telefoni stanno nel cestino, anche quelli dei genitori.', why: 'È l\u2019unico momento in cui siamo tutti insieme.', consequences: 'Chi lo usa sparecchia da solo.' },
+  { title: 'Telefono fuori dalla camera di notte', what: 'Dalle 22:30 il telefono si ricarica in cucina, fino alla mattina.', why: 'Si dorme meglio e la mattina si parte più sereni.' },
+  { title: 'Rientro il sabato sera', what: 'Il sabato si rientra entro mezzanotte. Se si fa tardi, un messaggio prima delle 23:30.', why: 'Per stare tranquilli, non per controllare.' },
+  { title: 'Telefoni a tavola', what: 'A pranzo e a cena i telefoni stanno nel cestino, anche quelli dei genitori.', why: 'È l\u2019unico momento in cui siamo tutti insieme.' },
+  { title: 'Videogiochi nei giorni di scuola', what: 'Dal lunedì al venerdì si gioca dopo i compiti, al massimo un\u2019ora e mezza.', why: 'Prima il dovere, poi il gioco: senza discussioni ogni sera.' },
 ]
 
 function AgreementForm({ a, onClose }: { a: Agreement | null; onClose: () => void }) {
@@ -134,7 +137,7 @@ function AgreementForm({ a, onClose }: { a: Agreement | null; onClose: () => voi
   }
 
   return (
-    <Sheet title={a ? 'Modifica accordo' : 'Nuovo accordo'} onClose={onClose}>
+    <Sheet title={a ? 'Modifica regola' : 'Nuova regola'} onClose={onClose}>
       {!a && !f.title && (
         <div className="templates">
           <p className="muted small">Non sai da dove partire? Tocca un esempio e cambialo come volete voi.</p>
@@ -145,22 +148,18 @@ function AgreementForm({ a, onClose }: { a: Agreement | null; onClose: () => voi
       )}
       <form className="form" onSubmit={save}>
         <label>Titolo<input required maxLength={120} value={f.title} onChange={set('title')} placeholder="Es. Telefono fuori dalla camera di notte" /></label>
-        <label>Cosa<textarea maxLength={1000} rows={2} value={f.what} onChange={set('what')} placeholder="Cosa abbiamo deciso, in concreto" /></label>
-        <label>Perché<textarea maxLength={1000} rows={2} value={f.why} onChange={set('why')} placeholder="Il motivo, detto senza prediche" /></label>
-        <label>Se non va<textarea maxLength={1000} rows={2} value={f.consequences} onChange={set('consequences')} placeholder="Conseguenza proporzionata e già concordata" /></label>
-        <div className="row2">
-          <label>Per chi
-            <select value={f.concerns_member_id} onChange={set('concerns_member_id')}>
-              <option value="">Tutti</option>
-              {members.map((m) => <option key={m.id} value={m.id}>{m.display_name}</option>)}
-            </select>
-          </label>
-          <label>Da rivedere il<input type="date" value={f.review_on} onChange={set('review_on')} /></label>
-        </div>
+        <label>La regola<textarea maxLength={1000} rows={3} value={f.what} onChange={set('what')} placeholder="Cosa avete deciso, in parole semplici" /></label>
+        <label>Perché (facoltativo)<textarea maxLength={1000} rows={2} value={f.why} onChange={set('why')} placeholder="Il motivo, detto senza prediche" /></label>
+        <label>Per chi
+          <select value={f.concerns_member_id} onChange={set('concerns_member_id')}>
+            <option value="">Tutti</option>
+            {members.map((m) => <option key={m.id} value={m.id}>{m.display_name}</option>)}
+          </select>
+        </label>
         <ErrorNote text={err} />
         <button className="btn primary" disabled={busy}>{busy ? 'Salvo…' : 'Salva'}</button>
         {a && <button type="button" className="btn ghost" onClick={archive}><Archive size={16} /> {a.status === 'attivo' ? 'Archivia' : 'Riattiva'}</button>}
-        {a && <p className="muted small">Ogni modifica crea una nuova versione: lo storico resta visibile a chi riguarda l'accordo.</p>}
+        {a && <p className="muted small">Le versioni precedenti restano nello storico.</p>}
       </form>
     </Sheet>
   )

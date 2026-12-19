@@ -283,3 +283,16 @@ a.btn { text-decoration: none; }
 .brand-art { width: 100%; max-width: 300px; height: auto; margin: 4px auto 0; display: block; mix-blend-mode: multiply; }
 .empty-art img, .brand-art { -webkit-mask-image: radial-gradient(ellipse 70% 70% at center, #000 62%, transparent 100%); mask-image: radial-gradient(ellipse 70% 70% at center, #000 62%, transparent 100%); }
 .auth .brand-art { max-width: 230px; }
+/* Sezioni attivabili */
+.switches { display: flex; flex-direction: column; }
+.switch-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+.switch-row:last-child { border-bottom: 0; }
+.switch-row .row-text { flex: 1; }
+.switch-icon { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: #f6eef5; color: var(--muted); flex: none; }
+.switch-row.is-on .switch-icon { background: #ede9fe; color: var(--violet); }
+.switch { appearance: none; -webkit-appearance: none; width: 50px; height: 30px; border-radius: 999px; background: #e5dde3; position: relative; cursor: pointer; flex: none; transition: background .2s; margin: 0; }
+.switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.2); transition: transform .2s; }
+.switch:checked { background: var(--pink); }
+.switch:checked::after { transform: translateX(20px); }
+.switch:disabled { opacity: .6; cursor: default; }
+.promise { font-style: italic; color: var(--violet); font-weight: 600; }

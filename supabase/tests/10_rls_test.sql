@@ -114,6 +114,9 @@ select public.t_assert(public.t_fails($$update members set role = 'parent'$$), '
 select public.t_assert(public.t_fails($$select public.unlock_parent_area('1234')$$), 'Sofia non usa il PIN dei genitori');
 select public.t_assert(public.t_fails(format($$select public.remove_member(%L)$$, :'m_marco')), 'Sofia non rimuove membri');
 insert into shopping_items (name) values ('Shampoo');
+reset role;
+update families set sections = array_append(sections, 'parliamone');
+set role authenticated;
 insert into agreement_proposals (agreement_id, body) select id, 'Possiamo dire 23:30 nel weekend?' from agreements where title like 'Telefono%';
 select public.t_assert((select respond_by > now() + interval '23 hours' from agreement_proposals limit 1), 'Parliamone: risposta entro 24 ore');
 select public.t_assert(public.t_rows($$update agreement_proposals set status = 'accettata'$$) = 0, 'Sofia non accetta da sola la sua proposta');

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
-import { Sun, CalendarDays, GraduationCap, House, Wallet, Handshake, Plus, WifiOff } from 'lucide-react'
+import { Sun, CalendarDays, GraduationCap, House, Wallet, ScrollText, Plus, WifiOff } from 'lucide-react'
+import { DEFAULT_SECTIONS, type SectionId } from './lib/sections'
 import { supabase, configured } from './lib/supabase'
 import { FamilyProvider, useLoadFamily } from './lib/family'
 import { ParentAreaProvider } from './components/ParentArea'
@@ -28,8 +29,20 @@ const TABS: { id: Tab; label: string; icon: typeof Sun }[] = [
   { id: 'scuola', label: 'Scuola', icon: GraduationCap },
   { id: 'casa', label: 'Casa', icon: House },
   { id: 'soldi', label: 'Soldi', icon: Wallet },
-  { id: 'accordi', label: 'Accordi', icon: Handshake },
+  { id: 'accordi', label: 'Regole', icon: ScrollText },
 ]
+
+const CASA_SECTIONS: SectionId[] = ['turni', 'menu', 'spesa', 'serata']
+/** Quali schede in basso mostrare, secondo le sezioni accese dalla famiglia. */
+function visibleTabs(sections: string[] | undefined) {
+  const on = new Set<string>(sections ?? DEFAULT_SECTIONS)
+  return TABS.filter((t) =>
+    t.id === 'scuola' ? on.has('scuola')
+      : t.id === 'soldi' ? on.has('soldi')
+      : t.id === 'accordi' ? on.has('regole')
+      : t.id === 'casa' ? CASA_SECTIONS.some((s) => on.has(s))
+      : true)
+}
 
 function readInvite(): string | null {
   const code = new URLSearchParams(window.location.search).get('invito')
@@ -141,6 +154,9 @@ function Signed({ userId, inviteCode, prefs, setPrefs }: { userId: string; invit
   if (!me || !family) return <Onboarding inviteCode={inviteCode} onDone={reload} onLogout={() => supabase.auth.signOut()} />
 
   const value = { me, family, members, isParent: me.role === 'parent', memberById, reload }
+  const tabs = visibleTabs(family.sections)
+  // Se una sezione viene spenta mentre la si guarda, si torna a Oggi.
+  const current: Tab = tab === 'famiglia' || tabs.some((t) => t.id === tab) ? tab : 'oggi'
 
   return (
     <FamilyProvider value={value}>
@@ -161,20 +177,20 @@ function Signed({ userId, inviteCode, prefs, setPrefs }: { userId: string; invit
             <span className="familybar-me">{me.display_name} · {me.role === 'parent' ? 'genitore' : 'ragazzo/a'}</span>
           </header>
           <main id="main">
-            {tab === 'oggi' && <Oggi go={go} />}
-            {tab === 'settimana' && <Settimana />}
-            {tab === 'scuola' && <Scuola />}
-            {tab === 'casa' && <Casa key={navCount} initial={casaView} />}
-            {tab === 'soldi' && <Soldi />}
-            {tab === 'accordi' && <Accordi />}
-            {tab === 'famiglia' && <Famiglia prefs={prefs} setPrefs={setPrefs} />}
+            {current === 'oggi' && <Oggi go={go} />}
+            {current === 'settimana' && <Settimana />}
+            {current === 'scuola' && <Scuola />}
+            {current === 'casa' && <Casa key={navCount} initial={casaView} />}
+            {current === 'soldi' && <Soldi />}
+            {current === 'accordi' && <Accordi />}
+            {current === 'famiglia' && <Famiglia prefs={prefs} setPrefs={setPrefs} />}
           </main>
-          {(tab === 'oggi' || tab === 'settimana') && (
+          {(current === 'oggi' || current === 'settimana') && (
             <button className="fab" onClick={() => setAdding(true)} aria-label="Aggiungi"><Plus size={26} /><span>Aggiungi</span></button>
           )}
           <nav className="tabbar" aria-label="Sezioni">
-            {TABS.map(({ id, label, icon: Icon }) => (
-              <button key={id} className={tab === id ? 'on' : ''} aria-current={tab === id ? 'page' : undefined} onClick={() => go(id)}>
+            {tabs.map(({ id, label, icon: Icon }) => (
+              <button key={id} className={current === id ? 'on' : ''} aria-current={current === id ? 'page' : undefined} onClick={() => go(id)}>
                 <Icon size={22} aria-hidden /><span>{label}</span>
               </button>
             ))}

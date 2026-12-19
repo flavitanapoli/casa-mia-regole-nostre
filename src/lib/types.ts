@@ -11,7 +11,7 @@ export interface Member {
   is_admin: boolean
 }
 
-export interface Family { id: string; name: string }
+export interface Family { id: string; name: string; sections?: string[] }
 
 export type AgendaKind = 'impegno' | 'scadenza' | 'verifica' | 'altro' | 'materiale' | 'studio'
 

@@ -18,6 +18,7 @@ select public.accept_invite(:'code_leo', 'Leo', extract(year from now())::int - 
 reset role;
 select id as m_leo from members where user_id = :'leo' \gset
 select id as m_anna from members where user_id = :'mamma2' \gset
+update families set sections = array_append(sections, 'scuola') where id = (select family_id from members where user_id = :'mamma2');
 set role authenticated;
 
 -- Iscrizioni

@@ -10,8 +10,10 @@ import type { CasaView } from './Casa'
 import type { ExtraJob, TidyRun } from '../lib/types'
 import { mmss } from '../lib/money'
 import { write } from '../lib/offline'
+import { useSections } from '../lib/sections'
 import { Card, Empty } from '../components/ui'
 import { AgendaRow } from '../components/AgendaRow'
+import { APP_PROMISE } from '../config'
 import { PaperworkRow } from '../components/PaperworkRow'
 
 type Go = (tab: Tab, view?: CasaView) => void
@@ -21,18 +23,20 @@ export function Oggi({ go }: { go: Go }) {
   const agenda = useLive<AgendaItem>('agenda_items', family.id, [{ column: 'day' }, { column: 'at_time' }])
   const paper = useLive<Paperwork>('paperwork', family.id, [{ column: 'due_on' }])
   const t = today()
+  const { has, showKind } = useSections()
+  const rows = useMemo(() => agenda.rows.filter((i) => showKind(i.kind)), [agenda.rows, showKind])
 
-  const todayItems = useMemo(() => agenda.rows.filter((i) => i.day === t), [agenda.rows, t])
-  const upcoming = useMemo(() => agenda.rows.filter((i) => {
+  const todayItems = useMemo(() => rows.filter((i) => i.day === t), [rows, t])
+  const upcoming = useMemo(() => rows.filter((i) => {
     const n = daysFromToday(i.day)
     return i.kind !== 'impegno' && !i.done && n >= 1 && n <= 14
-  }), [agenda.rows])
-  const overdue = useMemo(() => agenda.rows.filter((i) => i.kind !== 'impegno' && !i.done && daysFromToday(i.day) < 0), [agenda.rows])
+  }), [rows])
+  const overdue = useMemo(() => rows.filter((i) => i.kind !== 'impegno' && !i.done && daysFromToday(i.day) < 0), [rows])
   const openPaper = paper.rows.filter((p) => !p.done_at)
   const runs = useLive<TidyRun>('tidy_runs', family.id)
   const jobs = useLive<ExtraJob>('extra_jobs', family.id)
-  const toCheck = isParent ? runs.rows.filter((r) => r.status === 'in_attesa') : []
-  const jobsToDecide = isParent ? jobs.rows.filter((j) => j.status === 'proposto' || j.status === 'fatto') : []
+  const toCheck = isParent && has('riordino') ? runs.rows.filter((r) => r.status === 'in_attesa') : []
+  const jobsToDecide = isParent && has('soldi') ? jobs.rows.filter((j) => j.status === 'proposto' || j.status === 'fatto') : []
   const loadDecisions = openPaper.length + overdue.length + toCheck.length + jobsToDecide.length
 
   return (
@@ -42,7 +46,7 @@ export function Oggi({ go }: { go: Go }) {
         <h1>Ciao {me.display_name}</h1>
       </header>
 
-      <Welcome isParent={isParent} />
+      <Welcome isParent={isParent} has={has} />
 
       {isParent && (
         <Card title="Da decidere, firmare o pagare" icon={<Brain size={20} />} className="card-accent">
@@ -92,7 +96,7 @@ export function Oggi({ go }: { go: Go }) {
   )
 }
 
-function Welcome({ isParent }: { isParent: boolean }) {
+function Welcome({ isParent, has }: { isParent: boolean; has: ReturnType<typeof useSections>['has'] }) {
   const [show, setShow] = useState(() => localStorage.getItem('welcome') === '1' || localStorage.getItem('welcome') === null)
   if (!show) return null
   const close = () => { localStorage.setItem('welcome', '0'); setShow(false) }
@@ -101,19 +105,21 @@ function Welcome({ isParent }: { isParent: boolean }) {
       action={<button className="icon-btn subtle" onClick={close} aria-label="Chiudi i suggerimenti"><X size={18} /></button>}>
       {isParent ? (
         <ol className="tips">
-          <li>Tocca <b>Aggiungi</b> in basso e inserisci la prima scadenza, per esempio una verifica o un'autorizzazione da firmare.</li>
-          <li>In <b>Casa</b> crea i turni (lavastoviglie, spazzatura…): girano da soli, senza discussioni su a chi tocca.</li>
-          <li>In <b>Soldi</b> imposti la paghetta e vedi i lavoretti proposti dai ragazzi.</li>
-          <li>In <b>Casa › Spesa</b> aggiungi cosa manca: lo vedono tutti in tempo reale.</li>
-          <li>Toccando il <b>nome della famiglia</b> in alto trovi inviti e impostazioni.</li>
+          <li>Tocca <b>Aggiungi</b> in basso e inserisci la prima scadenza, per esempio un'autorizzazione da firmare o una quota da pagare.</li>
+          {has('turni') && <li>In <b>Casa</b> crea i turni (lavastoviglie, spazzatura…): girano da soli, senza discussioni su a chi tocca.</li>}
+          {has('spesa') && <li>In <b>Casa › Spesa</b> aggiungi cosa manca: lo vedono tutti in tempo reale.</li>}
+          {has('soldi') && <li>In <b>Soldi</b> imposti la paghetta e vedi i lavoretti proposti dai ragazzi.</li>}
+          <li>Toccando il <b>nome della famiglia</b> in alto trovi inviti, impostazioni e la scelta di cosa usare.</li>
         </ol>
       ) : (
         <ol className="tips">
-          <li>In <b>Scuola</b> segna verifiche, cosa studiare e cosa portare: lo vedono solo i tuoi genitori, non i fratelli.</li>
-          <li>In <b>Casa › Menu</b> proponi i piatti e metti il cuore a quelli che ti piacciono.</li>
-          <li>In <b>Accordi</b> trovi le regole di casa. Se una non ti convince, usa <b>Parliamone</b>: ti rispondono entro 24 ore.</li>
+          <li>In <b>Oggi</b> vedi cosa c'è oggi e cosa tocca a te: quando hai fatto, premi <b>Fatto</b>.</li>
+          {has('scuola') && <li>In <b>Scuola</b> segna verifiche, cosa studiare e cosa portare: lo vedono solo i tuoi genitori, non i fratelli.</li>}
+          {has('menu') && <li>In <b>Casa › Menu</b> proponi i piatti e metti il cuore a quelli che ti piacciono.</li>}
+          {has('regole') && <li>In <b>Regole</b> trovi le regole di casa.{has('parliamone') ? ' Se una non ti convince, usa «Proponi un cambio»: ti rispondono entro 24 ore.' : ' Se una non ti convince, parlatene a voce.'}</li>}
         </ol>
       )}
+      <p className="promise">{APP_PROMISE}</p>
       <button className="btn small ghost" onClick={close}>Ho capito</button>
     </Card>
   )
@@ -126,9 +132,10 @@ function AtHome({ go }: { go: Go }) {
   const done = useLive<ResponsibilityDone>('responsibility_done', family.id)
   const menu = useLive<MenuEntry>('menu_entries', family.id)
   const t = today()
-  const mine = resp.rows.filter((r) => r.active && assignee(r, t) === me.id
+  const { has } = useSections()
+  const mine = resp.rows.filter((r) => has('turni') && r.active && assignee(r, t) === me.id
     && !done.rows.some((d) => d.responsibility_id === r.id && d.period_start === periodStart(r, t)))
-  const dinner = menu.rows.find((m) => m.day === t && m.meal === 'cena')
+  const dinner = has('menu') ? menu.rows.find((m) => m.day === t && m.meal === 'cena') : undefined
   const [justDone, setJustDone] = useState<string[]>([])
   async function markDone(r: Responsibility) {
     setJustDone((x) => [...x, r.id])

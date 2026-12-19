@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { supabase, errorText } from '../lib/supabase'
 import { ErrorNote } from '../components/ui'
-import { APP_NAME, APP_SUBTITLE, APP_TAGLINE } from '../config'
+import { APP_NAME, APP_SUBTITLE, APP_TAGLINE, APP_PROMISE } from '../config'
 
 type Mode = 'login' | 'signup' | 'reset' | 'newpass'
 
@@ -66,6 +66,7 @@ export function Auth({ initialMode = 'login', inviteCode }: { initialMode?: Mode
         <p className="subtitle">{APP_SUBTITLE}</p>
         <p>{APP_TAGLINE}</p>
         <img className="brand-art" src="/illustrazioni/benvenuto.webp" alt="" width={720} height={535} />
+        <p className="promise">{APP_PROMISE}</p>
       </div>
       <form className="card form" onSubmit={submit}>
         <h2>{titles[mode]}</h2>

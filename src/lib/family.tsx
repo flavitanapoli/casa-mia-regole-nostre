@@ -42,7 +42,7 @@ export function useLoadFamily(userId: string) {
     const me = (members ?? []).find((m) => m.user_id === userId) ?? null
     let family: Family | null = null
     if (me) {
-      const { data } = await supabase.from('families').select('id,name').eq('id', me.family_id).single()
+      const { data } = await supabase.from('families').select('id,name,sections').eq('id', me.family_id).single()
       family = data
     }
     const next = { me, family, members: members ?? [] }

@@ -8,6 +8,7 @@ import { Card, Empty, ErrorNote, Segmented } from '../components/ui'
 import { useParentArea } from '../components/ParentArea'
 import { DataCard, SecurityCard } from '../components/Security'
 import { PromemoriaCard } from '../components/Promemoria'
+import { SectionsCard } from '../components/Sections'
 
 const ACTION_LABEL: Record<string, string> = {
   famiglia_creata: 'ha creato la famiglia',
@@ -18,9 +19,10 @@ const ACTION_LABEL: Record<string, string> = {
   pin_impostato: 'ha impostato il PIN',
   pin_cambiato: 'ha cambiato il PIN',
   pin_bloccato: 'PIN bloccato dopo troppi tentativi',
-  accordo_creato: 'ha creato un accordo',
-  accordo_modificato: 'ha modificato un accordo',
-  accordo_eliminato: 'ha eliminato un accordo',
+  accordo_creato: 'ha scritto una regola',
+  accordo_modificato: 'ha modificato una regola',
+  accordo_eliminato: 'ha eliminato una regola',
+  sezioni_cambiate: 'ha cambiato le sezioni dell\u2019app',
   pin_reimpostato: 'ha reimpostato il PIN dimenticato',
   '2fa_attivata': 'ha attivato la verifica in due passaggi',
   '2fa_disattivata': 'ha disattivato la verifica in due passaggi',
@@ -55,6 +57,8 @@ export function Famiglia({ prefs, setPrefs }: { prefs: Prefs; setPrefs: (p: Pref
           <MemberRow key={m.id} m={m} isMe={m.id === me.id} canRemove={isParent && unlocked && m.id !== me.id} onChanged={reload} />
         ))}
       </Card>
+
+      {isParent && <SectionsCard onSaved={reload} />}
 
       <ProfileCard onSaved={reload} />
 
