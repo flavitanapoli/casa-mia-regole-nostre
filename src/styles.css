@@ -288,6 +288,8 @@ a.btn { text-decoration: none; }
 .switch-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
 .switch-row:last-child { border-bottom: 0; }
 .switch-row .row-text { flex: 1; }
+.switch-row.sub { padding-left: 28px; }
+.switch-row.sub .switch-icon { width: 34px; height: 34px; }
 .switch-icon { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: #f6eef5; color: var(--muted); flex: none; }
 .switch-row.is-on .switch-icon { background: #ede9fe; color: var(--violet); }
 .switch { appearance: none; -webkit-appearance: none; width: 50px; height: 30px; border-radius: 999px; background: #e5dde3; position: relative; cursor: pointer; flex: none; transition: background .2s; margin: 0; }

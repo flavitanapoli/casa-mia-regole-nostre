@@ -71,6 +71,9 @@ select set_config('request.jwt.claim.sub', :'ada', false);
 select public.t_assert((select count(*) from allowances) + (select count(*) from allowance_payments) = 0, 'Ada non vede la paghetta di Sofia');
 
 -- ===== Lavoretti =====
+reset role;
+update families set sections = array_append(sections, 'lavoretti');
+set role authenticated;
 select set_config('request.jwt.claim.sub', :'ada', false);
 insert into extra_jobs (member_id, title, amount_cents, status) values (:'m_sofia', 'Lavare la macchina', 1500, 'pagato');
 select public.t_assert((select member_id = :'m_ada' and status = 'proposto' from extra_jobs), 'Ada propone solo per sé, sempre "proposto"');

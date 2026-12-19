@@ -40,4 +40,19 @@ insert into agreement_proposals (body) values ('Posso rientrare alle 24?');
 select public.t_assert((select count(*) from agreement_proposals) >= 1, 'parliamone acceso: la proposta passa');
 reset role;
 
+-- Lavoretti pagati: spenti di partenza, servono "soldi" e "lavoretti"
+set role authenticated;
+select set_config('request.jwt.claim.sub', :'leo', false);
+select public.t_assert(public.t_fails(format($$insert into extra_jobs (member_id, title, amount_cents) values (%L, 'Lavare la macchina', 1000)$$, :'m_leo')), 'lavoretti spenti: niente proposte di lavoretti');
+reset role;
+update families set sections = array['soldi','lavoretti'] where id = :'fam';
+set role authenticated;
+insert into extra_jobs (member_id, title, amount_cents) values (:'m_leo', 'Lavare la macchina', 1000);
+select public.t_assert((select count(*) from extra_jobs) = 1, 'lavoretti accesi: la proposta passa');
+reset role;
+update families set sections = array['lavoretti'] where id = :'fam';
+set role authenticated;
+select public.t_assert(public.t_fails(format($$insert into extra_jobs (member_id, title, amount_cents) values (%L, 'Altro', 500)$$, :'m_leo')), 'senza Soldi i lavoretti restano spenti');
+reset role;
+
 \echo 'TUTTI I TEST SEZIONI SUPERATI'

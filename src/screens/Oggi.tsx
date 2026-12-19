@@ -36,7 +36,7 @@ export function Oggi({ go }: { go: Go }) {
   const runs = useLive<TidyRun>('tidy_runs', family.id)
   const jobs = useLive<ExtraJob>('extra_jobs', family.id)
   const toCheck = isParent && has('riordino') ? runs.rows.filter((r) => r.status === 'in_attesa') : []
-  const jobsToDecide = isParent && has('soldi') ? jobs.rows.filter((j) => j.status === 'proposto' || j.status === 'fatto') : []
+  const jobsToDecide = isParent && has('lavoretti') ? jobs.rows.filter((j) => j.status === 'proposto' || j.status === 'fatto') : []
   const loadDecisions = openPaper.length + overdue.length + toCheck.length + jobsToDecide.length
 
   return (
@@ -108,7 +108,7 @@ function Welcome({ isParent, has }: { isParent: boolean; has: ReturnType<typeof 
           <li>Tocca <b>Aggiungi</b> in basso e inserisci la prima scadenza, per esempio un'autorizzazione da firmare o una quota da pagare.</li>
           {has('turni') && <li>In <b>Casa</b> crea i turni (lavastoviglie, spazzatura…): girano da soli, senza discussioni su a chi tocca.</li>}
           {has('spesa') && <li>In <b>Casa › Spesa</b> aggiungi cosa manca: lo vedono tutti in tempo reale.</li>}
-          {has('soldi') && <li>In <b>Soldi</b> imposti la paghetta e vedi i lavoretti proposti dai ragazzi.</li>}
+          {has('soldi') && <li>In <b>Soldi</b> imposti la paghetta{has('lavoretti') ? ' e vedi i lavoretti proposti dai ragazzi' : ''}.</li>}
           <li>Toccando il <b>nome della famiglia</b> in alto trovi inviti, impostazioni e la scelta di cosa usare.</li>
         </ol>
       ) : (

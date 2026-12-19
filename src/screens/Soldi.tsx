@@ -1,3 +1,4 @@
+import { useSections } from '../lib/sections'
 import { useState } from 'react'
 import { Wallet, Coins, Hammer, ArrowLeftRight, PiggyBank, PieChart, Plus, Check, Lock } from 'lucide-react'
 import { supabase, errorText } from '../lib/supabase'
@@ -24,7 +25,9 @@ export function Soldi() {
   const jobs = useLive<ExtraJob>('extra_jobs', family.id, [{ column: 'created_at', ascending: false }])
   const reimb = useLive<Reimbursement>('reimbursements', family.id, [{ column: 'created_at', ascending: false }])
 
-  const toDecide = jobs.rows.filter((j) => j.status === 'proposto' || j.status === 'fatto')
+  const { has } = useSections()
+  const jobsOn = has('lavoretti')
+  const toDecide = !jobsOn ? [] : jobs.rows.filter((j) => j.status === 'proposto' || j.status === 'fatto')
 
   return (
     <div className="screen">
@@ -43,10 +46,10 @@ export function Soldi() {
       {who && (!isParent || teens.length > 0) ? (
         <div className="grid">
           <AllowanceCard memberId={who} />
-          <JobsCard memberId={who} jobs={jobs.rows.filter((j) => j.member_id === who && (!isParent || (j.status !== 'proposto' && j.status !== 'fatto')))} />
+          {jobsOn && <JobsCard memberId={who} jobs={jobs.rows.filter((j) => j.member_id === who && (!isParent || (j.status !== 'proposto' && j.status !== 'fatto')))} />}
           <SavingsCard memberId={who} />
         </div>
-      ) : isParent ? <Empty>Paghetta, lavoretti e risparmi compaiono quando in famiglia ci sono dei ragazzi.</Empty> : null}
+      ) : isParent ? <Empty>Paghetta e risparmi compaiono quando in famiglia ci sono dei ragazzi.</Empty> : null}
 
       <ReimbCard rows={reimb.rows} />
       {isParent && <BudgetCard />}

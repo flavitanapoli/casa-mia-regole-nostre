@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { LayoutGrid, GraduationCap, ShoppingCart, Repeat, Timer, Utensils, PartyPopper, Wallet, ScrollText, MessageCircle } from 'lucide-react'
+import { LayoutGrid, GraduationCap, ShoppingCart, Repeat, Timer, Utensils, PartyPopper, Wallet, ScrollText, MessageCircle, Hammer } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { supabase, errorText } from '../lib/supabase'
 import { useFamily } from '../lib/family'
@@ -9,7 +9,7 @@ import { Card, ErrorNote } from './ui'
 const ICON: Record<SectionId, ReactNode> = {
   scuola: <GraduationCap size={22} />, spesa: <ShoppingCart size={22} />, turni: <Repeat size={22} />,
   riordino: <Timer size={22} />, menu: <Utensils size={22} />, serata: <PartyPopper size={22} />,
-  soldi: <Wallet size={22} />, regole: <ScrollText size={22} />, parliamone: <MessageCircle size={22} />,
+  soldi: <Wallet size={22} />, lavoretti: <Hammer size={22} />, regole: <ScrollText size={22} />, parliamone: <MessageCircle size={22} />,
 }
 
 /** Il genitore sceglie quali parti dell'app usa la famiglia. Spente, spariscono per tutti; i dati restano. */
@@ -30,8 +30,8 @@ export function SectionsCard({ onSaved }: { onSaved: () => void }) {
     <Card title="Cosa usa la vostra famiglia" icon={<LayoutGrid size={20} />}>
       <p className="muted">Accendete solo quello che vi serve: il resto sparisce dall'app per tutti. Potete cambiare idea quando volete, niente va perso.</p>
       <div className="switches">
-        {SECTIONS.map((s) => (
-          <label key={s.id} className={`switch-row ${on.includes(s.id) ? 'is-on' : ''}`}>
+        {SECTIONS.filter((s) => !s.under || on.includes(s.under)).map((s) => (
+          <label key={s.id} className={`switch-row ${on.includes(s.id) ? 'is-on' : ''} ${s.under ? 'sub' : ''}`}>
             <span className="switch-icon" aria-hidden>{ICON[s.id]}</span>
             <span className="row-text">
               <span className="row-title">{s.title}</span>

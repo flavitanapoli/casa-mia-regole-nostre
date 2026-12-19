@@ -166,10 +166,10 @@ export function CreateWizard({ onDone, onBack }: { onDone: () => void; onBack: (
             <h2>Cosa vi serve?</h2>
             <p className="muted">Accendete solo quello che userete davvero: il resto non compare. Potrete cambiare idea quando volete, da Famiglia e impostazioni.</p>
             <div className="switches">
-              {SECTIONS.map((s) => {
+              {SECTIONS.filter((s) => !s.under || sections.includes(s.under)).map((s) => {
                 const on = sections.includes(s.id)
                 return (
-                  <label key={s.id} className={`switch-row ${on ? 'is-on' : ''}`}>
+                  <label key={s.id} className={`switch-row ${on ? 'is-on' : ''} ${s.under ? 'sub' : ''}`}>
                     <span className="row-text"><span className="row-title">{s.title}</span><span className="row-meta">{s.text}</span></span>
                     <input type="checkbox" role="switch" className="switch" checked={on}
                       onChange={() => setSections(on ? sections.filter((x) => x !== s.id) : [...sections, s.id])} />
