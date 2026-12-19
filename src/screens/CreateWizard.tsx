@@ -1,3 +1,4 @@
+import { SECTION_ICON } from '../components/Sections'
 import { useState } from 'react'
 import { ArrowLeft, Check, Copy, Share2, MessageCircle } from 'lucide-react'
 import { supabase, errorText } from '../lib/supabase'
@@ -170,6 +171,7 @@ export function CreateWizard({ onDone, onBack }: { onDone: () => void; onBack: (
                 const on = sections.includes(s.id)
                 return (
                   <label key={s.id} className={`switch-row ${on ? 'is-on' : ''} ${s.under ? 'sub' : ''}`}>
+                    <span className="switch-icon" aria-hidden>{SECTION_ICON[s.id]}</span>
                     <span className="row-text"><span className="row-title">{s.title}</span><span className="row-meta">{s.text}</span></span>
                     <input type="checkbox" role="switch" className="switch" checked={on}
                       onChange={() => setSections(on ? sections.filter((x) => x !== s.id) : [...sections, s.id])} />

@@ -276,12 +276,12 @@ function ReimbCard({ rows }: { rows: Reimbursement[] }) {
         const debtor = memberById(r.debtor_id), creditor = memberById(r.creditor_id)
         const iOwe = r.debtor_id === me.id, owedToMe = r.creditor_id === me.id
         return (
-          <div className="row" key={r.id}>
+          <div className="row row-stack" key={r.id}>
             <span className="row-text">
               <span className="row-title">{iOwe ? `Devi ${euro(r.amount_cents)} a ${creditor?.display_name}` : owedToMe ? `${debtor?.display_name} ti deve ${euro(r.amount_cents)}` : `${debtor?.display_name} deve ${euro(r.amount_cents)} a ${creditor?.display_name}`}</span>
               <span className="row-meta">{r.title} · {shortDate(r.created_at.slice(0, 10))}</span>
             </span>
-            <span className="row-side">
+            <span className="row-actions">
               {(owedToMe || isParent) && <button className="btn small primary" onClick={() => close(r, 'saldato')}>{owedToMe ? 'Li ho ricevuti' : r.debtor_id === me.id ? 'Ho pagato' : 'Segna come pagato'}</button>}
               {(r.created_by === me.id || isParent) && <button className="btn small ghost" onClick={() => close(r, 'annullato')}>Non vale più</button>}
             </span>

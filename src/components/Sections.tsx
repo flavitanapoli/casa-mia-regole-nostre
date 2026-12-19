@@ -6,7 +6,7 @@ import { useFamily } from '../lib/family'
 import { SECTIONS, DEFAULT_SECTIONS, type SectionId } from '../lib/sections'
 import { Card, ErrorNote } from './ui'
 
-const ICON: Record<SectionId, ReactNode> = {
+export const SECTION_ICON: Record<SectionId, ReactNode> = {
   scuola: <GraduationCap size={22} />, spesa: <ShoppingCart size={22} />, turni: <Repeat size={22} />,
   riordino: <Timer size={22} />, menu: <Utensils size={22} />, serata: <PartyPopper size={22} />,
   soldi: <Wallet size={22} />, lavoretti: <Hammer size={22} />, regole: <ScrollText size={22} />, parliamone: <MessageCircle size={22} />,
@@ -32,7 +32,7 @@ export function SectionsCard({ onSaved }: { onSaved: () => void }) {
       <div className="switches">
         {SECTIONS.filter((s) => !s.under || on.includes(s.under)).map((s) => (
           <label key={s.id} className={`switch-row ${on.includes(s.id) ? 'is-on' : ''} ${s.under ? 'sub' : ''}`}>
-            <span className="switch-icon" aria-hidden>{ICON[s.id]}</span>
+            <span className="switch-icon" aria-hidden>{SECTION_ICON[s.id]}</span>
             <span className="row-text">
               <span className="row-title">{s.title}</span>
               <span className="row-meta">{s.text}</span>

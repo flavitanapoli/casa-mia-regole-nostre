@@ -55,6 +55,8 @@ main { max-width: 980px; margin: 0 auto; padding: 18px 14px; }
 .card { background: var(--card); border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow); border: 1.5px solid var(--line); }
 .card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px; }
 .card-head h2 { display: flex; align-items: center; gap: 8px; }
+.card-head > .btn { white-space: nowrap; flex: none; }
+.card-head h2 { min-width: 0; }
 .card-accent { background: linear-gradient(135deg, #fff1f6, #fff7ec 60%, #f5f0ff); border-color: #ffd6e5; }
 .big { font-size: 2.2rem; font-weight: 800; margin: 4px 0 0; letter-spacing: -0.02em; }
 .muted { color: var(--muted); }
@@ -288,6 +290,8 @@ a.btn { text-decoration: none; }
 .switch-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
 .switch-row:last-child { border-bottom: 0; }
 .switch-row .row-text { flex: 1; }
+.form label.switch-row { flex-direction: row; align-items: center; gap: 12px; font-weight: 500; font-size: 1rem; }
+.row-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .switch-row.sub { padding-left: 28px; }
 .switch-row.sub .switch-icon { width: 34px; height: 34px; }
 .switch-icon { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: #f6eef5; color: var(--muted); flex: none; }
